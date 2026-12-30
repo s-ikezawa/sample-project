@@ -2,6 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "ask": [
+      "Edit(/.claude/hooks/**)",
       "Edit(/.claude/settings.json)",
       "Edit(/.github/workflows/**)",
       "Edit(/hk.pkl)",
@@ -13,6 +14,33 @@
       "Edit(/apps/api-server/mise.toml)",
       "Edit(/apps/api-server/config/**)",
       "Edit(/apps/api-server/ktlint-rules/**)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/format-kotlin.sh",
+            "args": [],
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/check-on-stop.sh",
+            "args": [],
+            "timeout": 180
+          }
+        ]
+      }
     ]
   }
 }

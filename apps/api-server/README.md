@@ -17,6 +17,7 @@ mise install
 |---|---|---|
 | 起動 | `mise run dev` | `mise run //apps/api-server:dev` |
 | ビルド、テスト、lint | `mise run build` | `mise run //apps/api-server:build` |
+| すべての検査（整形も含む） | `mise run check` | `mise run //apps/api-server:check` |
 | テストだけ | `mise run test` | `mise run //apps/api-server:test` |
 | lint | `mise run lint` | `mise run //apps/api-server:lint` |
 | 重複の検査だけ | `mise run duplicates` | `mise run //apps/api-server:duplicates` |
@@ -26,6 +27,8 @@ mise install
 起動したら、`curl http://127.0.0.1:8080/health` で `OK` が返ります。
 
 コミットのときに、変更した Kotlin のファイルが整形されているかを [ktlint](https://github.com/ktlint/ktlint) が検査します。止まったら「整形」を実行してください。コメントや KDoc の指摘は自動では直らないので、手で直します。
+
+push の前には、すべての検査が動きます。1つでも失敗すると push が止まります。CI でも同じ検査をします。
 
 ## コードの書き方
 

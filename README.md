@@ -9,7 +9,9 @@ mise trust
 mise install --monorepo
 ```
 
-`mise install --monorepo` で、各アプリのツールが入り、Git フックも登録されます。コミットのたびに、ステージした差分に機密情報がないかを [betterleaks](https://github.com/betterleaks/betterleaks) が検査します。
+`mise install --monorepo` で、各アプリのツールが入り、Git フックも登録されます。コミットのたびに、ステージした差分に機密情報がないかを [betterleaks](https://github.com/betterleaks/betterleaks) が検査します。push の前には、すべてのアプリの検査が動きます。
+
+すでに clone してあって push の前の検査が動かないときは、`mise exec -- hk install --mise` で登録し直してください。
 
 ## アプリ
 

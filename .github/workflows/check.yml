@@ -1,0 +1,49 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  # push の前（hk.pkl の pre-push）と同じ検査
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          install_args: --monorepo
+      - run: mise run '//...:check'
+
+  # 検査を弱める変更を見落とさないように、検査の設定が変わった PR に警告を出す（失敗にはしない）
+  guarded-files:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # PR の分岐元と比べるため
+          persist-credentials: false
+      - env:
+          BASE: origin/${{ github.base_ref }}
+        # 対象は .claude/settings.json の ask の一覧。PR が一覧を減らしても効くように、マージ先の一覧を使う
+        run: |
+          git show "$BASE:.claude/settings.json" |
+            jq -r '.permissions.ask[] | capture("^Edit\\(/(?<path>.+)\\)$") | ":(glob)" + .path' > "$RUNNER_TEMP/guarded"
+          test -s "$RUNNER_TEMP/guarded"
+          mapfile -t guarded < "$RUNNER_TEMP/guarded"
+          git -c core.quotePath=false diff --name-only --no-renames "$BASE...HEAD" -- "${guarded[@]}" > "$RUNNER_TEMP/changed"
+          while IFS= read -r file; do
+            echo "::warning file=$file::検査の設定が変わっています。検査を弱めていないか確認してください"
+          done < "$RUNNER_TEMP/changed"
+          if [ -s "$RUNNER_TEMP/changed" ]; then
+            { echo '## 検査の設定が変わっています'; echo; sed 's/^/- /' "$RUNNER_TEMP/changed"; } >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -7,6 +7,7 @@
 | セットアップ（ツールと Git フック） | `mise trust && mise install --monorepo` |
 | タスクの一覧 | `mise tasks --all` |
 | 全アプリのテスト | `mise run '//...:test'` |
+| 全アプリのすべての検査（push の前にも動く。CI と同じ） | `mise run '//...:check'` |
 | 機密情報の検査（履歴全体。CI と同じ） | `mise exec -- betterleaks git . --include=merges --redact --no-banner` |
 
 ## apps/api-server
@@ -15,6 +16,7 @@
 |---|---|
 | 起動（`http://127.0.0.1:8080`。止めるまで終了しない） | `mise run //apps/api-server:dev` |
 | ビルド、テスト、lint | `mise run //apps/api-server:build` |
+| すべての検査（ビルド、テスト、lint、整形） | `mise run //apps/api-server:check` |
 | テスト | `mise run //apps/api-server:test` |
 | 一部のテストだけ | `mise run //apps/api-server:test --tests MainTest` |
 | lint（問題と複雑度は detekt、重複は jscpd） | `mise run //apps/api-server:lint` |

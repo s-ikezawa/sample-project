@@ -53,6 +53,45 @@ description = "整形されているかを検査する（書き換えない）"
 depends = ["ktlint-rules"]
 run = "ktlint -R ktlint-rules/build/libs/ktlint-rules.jar 'src/**/*.kt' 'ktlint-rules/src/**/*.kt' '**/*.kts'"
 
+# push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
+[tasks.check]
+description = "すべての検査を実行する（ビルド、テスト、lint、整形）"
+run = """
+status=0
+mise run build || status=1
+mise run format-check || status=1
+[ $status -eq 0 ]
+"""
+
+# Claude Code が作業を終えるとき（ルートの hk.pkl）に呼び出す。
+# hk が Claude に返す文は長いと切れるので、案内を先に出し、続けて指摘の行だけを出す
+[tasks.check-for-agent]
+hide = true
+run = '''
+findings=$(
+  inspect() {
+    output=$("$@" 2>&1) && return
+    lines=$(printf '%s\n' "$output" | grep -E '\.kts?(:[0-9]+:[0-9]+| \[[0-9]+:)' | sed -e 's#file://##' -e "s#$PWD/##" -e 's#^e: ##' | sort -u)
+    [ -n "$lines" ] || lines=$(printf '%s\n' "$output" | tail -n 8)
+    [ -n "$lines" ] || lines="失敗しましたが、出力がありません: $*"
+    printf '%s\n' "$lines"
+  }
+  inspect ./gradlew --quiet --continue detektMain detektTest
+  inspect mise run --quiet format-check
+  inspect mise run --quiet duplicates
+)
+[ -z "$findings" ] && exit 0
+echo "全件は mise run //apps/api-server:check、直し方は apps/api-server/config/how-to-fix-lint.txt を見る"
+printf '%s\n' "$findings"
+exit 1
+'''
+
+# Claude Code が編集した直後（ルートの .claude/hooks）に、対象のファイルを渡して呼び出す
+[tasks.format-files]
+hide = true
+depends = ["ktlint-rules"]
+run = "ktlint -R ktlint-rules/build/libs/ktlint-rules.jar --log-level=error --format"
+
 # コミット時の検査（ルートの hk.pkl）が、対象のファイルを渡して呼び出す
 [tasks.format-check-files]
 hide = true
