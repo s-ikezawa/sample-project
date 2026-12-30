@@ -43,16 +43,17 @@ lint
 description = "コードの重複を jscpd で検査する"
 run = "jscpd src/main ktlint-rules/src/main"
 
-# src/**/*.kt のように渡すと、ktlint は build の中まで探し、同時に動くテストがファイルを消したときに落ちる
+# src/**/*.kt のような書き方や、存在しないファイルを渡すと、ktlint は build の中まで探す。
+# 同時に動くテストがファイルを消したときに落ちるので、実在するファイルだけを渡す
 [tasks.format]
 description = "コードを整形する"
 depends = ["ktlint-rules"]
-run = "git ls-files -z --cached --others --exclude-standard '*.kt' '*.kts' | xargs -0 ktlint -R ktlint-rules/build/libs/ktlint-rules.jar --format"
+run = "find src ktlint-rules/src *.kts ktlint-rules/*.kts -name '*.kt' -print0 -o -name '*.kts' -print0 | xargs -0 ktlint -R ktlint-rules/build/libs/ktlint-rules.jar --format"
 
 [tasks.format-check]
 description = "整形されているかを検査する（書き換えない）"
 depends = ["ktlint-rules"]
-run = "git ls-files -z --cached --others --exclude-standard '*.kt' '*.kts' | xargs -0 ktlint -R ktlint-rules/build/libs/ktlint-rules.jar"
+run = "find src ktlint-rules/src *.kts ktlint-rules/*.kts -name '*.kt' -print0 -o -name '*.kts' -print0 | xargs -0 ktlint -R ktlint-rules/build/libs/ktlint-rules.jar"
 
 # push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
 [tasks.check]
