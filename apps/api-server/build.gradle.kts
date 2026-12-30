@@ -96,14 +96,16 @@ tasks.withType<Detekt>().configureEach {
 // 整形の検査をほかの検査と並行して動かす。ktlint は mise が入れるので、mise の check タスクから使う
 val ktlintCheck by tasks.registering(Exec::class) {
   dependsOn(gradle.includedBuild("ktlint-rules").task(":jar"))
-  commandLine(
-    "ktlint",
-    "-R",
-    "ktlint-rules/build/libs/ktlint-rules.jar",
-    "src/**/*.kt",
-    "ktlint-rules/src/**/*.kt",
-    "**/*.kts",
+  commandLine("ktlint", "-R", "ktlint-rules/build/libs/ktlint-rules.jar")
+  // src/**/*.kt のように渡すと、ktlint は build の中まで探し、並行するテストがファイルを消したときに落ちる
+  val sources = files("src", "ktlint-rules/src").asFileTree.matching { include("**/*.kt") }
+  val scripts = files(
+    "build.gradle.kts",
+    "settings.gradle.kts",
+    "ktlint-rules/build.gradle.kts",
+    "ktlint-rules/settings.gradle.kts",
   )
+  argumentProviders.add { (sources + scripts).map { it.path } }
 }
 
 tasks.check {
