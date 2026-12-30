@@ -9,6 +9,7 @@ import io.kotest.core.test.AssertionMode
 import io.kotest.core.test.TestCase
 import io.kotest.core.test.TestType
 import io.kotest.engine.test.TestResult
+import io.kotest.property.PropertyTesting
 import kotlin.reflect.KClass
 
 /**
@@ -24,10 +25,20 @@ class ProjectConfig : AbstractProjectConfig() {
   override val extensions: List<Extension> = listOf(element = EmptySpecListener)
 
   override suspend fun beforeProject() {
+    PropertyTesting.defaultSeed = PROPERTY_SEED
+    PropertyTesting.writeFailedSeed = false
     loaded = true
   }
 
   companion object {
+    /**
+     * `checkAll` が試す値の元になる番号。
+     *
+     * 固定しないと、実行のたびに違う値を試し、同じコードでもたまに失敗する。
+     * 代わりに、一度見逃した間違いは、何度動かしても見逃す。番号かテスト名を変えると、別の値を試す。
+     */
+    private const val PROPERTY_SEED = 1L
+
     /** Kotest がこの設定を読んだか。読まれなくても、ほかのテストは成功してしまう。 */
     var loaded = false
       private set
