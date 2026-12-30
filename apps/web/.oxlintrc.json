@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "promise"],
-  "jsPlugins": ["./lint-rules.ts"],
+  "jsPlugins": ["./lint-rules.ts", "./lint-rules-state.ts"],
   "options": {
     // 型の情報は tsrs から取る
     "typeAware": true,
@@ -13,6 +13,9 @@
     "local/assertions": "error",
     "local/comments": "error",
     "local/exports": "error",
+    "local/failures": "error",
+    "state/initial": "error",
+    "state/readonly": "error",
 
     // 型の抜け道
     "typescript/ban-ts-comment": ["error", { "ts-expect-error": true }],
@@ -128,8 +131,26 @@
   "overrides": [
     {
       // 設定なので、理由をコメントに書く。Vite と Vitest と Oxlint は default export を読む
-      "files": ["vite.config.ts", "vitest.unit.config.ts", "lint-rules.ts"],
+      "files": ["vite.config.ts", "vitest.unit.config.ts", "lint-rules.ts", "lint-rules-state.ts"],
       "rules": { "import/no-default-export": "off", "local/comments": "off" }
+    },
+    {
+      // ミューテーションテストの対象なので、ブラウザーのテストでしか確かめられないフックは置かない
+      "files": ["src/**/*.ts"],
+      "rules": {
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "react",
+                "allowTypeImports": true,
+                "message": "フックは .tsx に書く。計算や判断は、React を使わない関数にして .ts に書く"
+              }
+            ]
+          }
+        ]
+      }
     },
     { "files": ["vitest.unit.setup.ts"], "rules": { "local/comments": "off" } },
     {
@@ -143,6 +164,7 @@
       "rules": {
         // テストはミューテーションテストの対象でない
         "local/assertions": "off",
+        "local/calls": "error",
         // 自分のコードを偽物に替えると、つながりの間違いに気づけない。外とのやり取りは引数や props で受け取り、テストで替える
         "vitest/no-restricted-vi-methods": [
           "error",
@@ -178,7 +200,24 @@
         ],
         "eslint/no-restricted-properties": [
           "error",
-          { "property": "setTimeout", "message": "expect.element や expect.poll で、期待する状態になるまで待つ" }
+          { "property": "setTimeout", "message": "expect.element や expect.poll で、期待する状態になるまで待つ" },
+          { "property": "getByTestId", "message": "getByRole や getByLabelText など、使う人に見える役割と名前で探す" },
+          {
+            "property": "getElementById",
+            "message": "getByRole や getByLabelText など、使う人に見える役割と名前で探す"
+          },
+          {
+            "property": "getElementsByClassName",
+            "message": "getByRole や getByLabelText など、使う人に見える役割と名前で探す"
+          },
+          {
+            "property": "querySelector",
+            "message": "getByRole や getByLabelText など、使う人に見える役割と名前で探す"
+          },
+          {
+            "property": "querySelectorAll",
+            "message": "getByRole や getByLabelText など、使う人に見える役割と名前で探す"
+          }
         ],
         // describe の中にテストを並べると、すぐに超える
         "eslint/max-lines-per-function": "off"
@@ -186,7 +225,7 @@
     },
     {
       // Oxlint と Vitest の型は、書き換えられる形で定義されている
-      "files": ["lint-rules.ts", "vite.config.ts"],
+      "files": ["lint-rules.ts", "lint-rules-state.ts", "vite.config.ts"],
       "rules": { "typescript/prefer-readonly-parameter-types": "off" }
     }
   ]

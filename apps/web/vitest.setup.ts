@@ -14,5 +14,8 @@ console.error = (...values: readonly unknown[]): void => {
 afterEach(async () => {
   // 部品を外すときのエラーも、そのテストの失敗にする
   await cleanup();
-  expect(errors.splice(0)).toStrictEqual([]);
+  expect(
+    errors.splice(0),
+    "console.error が出ました。下に出ている原因を直してください。部品が投げた例外をわざと確かめるテストなら、render の createRootOptions の onCaughtError で受け取ってください",
+  ).toStrictEqual([]);
 });
