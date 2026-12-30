@@ -66,6 +66,24 @@ class OnlyKdocCommentRuleTest {
   }
 
   @Test
+  fun `コードブロックの中の param は説明がなくても許す`() {
+    assertThatCode("/**\n * 例\n *\n * ```\n * @param x\n * @Foo\n * ```\n */\nclass A")
+      .hasNoLintViolations()
+  }
+
+  @Test
+  fun `行の途中の記号はコードブロックとして扱わない`() {
+    assertThatCode("/**\n * 記号 ``` を書く。\n *\n * @param x\n * @param y 記号 ``` の数\n */\nfun a(x: Int, y: Int) = x + y")
+      .hasLintViolationWithoutAutoCorrect(1, 1, OnlyKdocCommentRule.TAG_MESSAGE)
+  }
+
+  @Test
+  fun `行頭にある1行のコードはコードブロックとして扱わない`() {
+    assertThatCode("/**\n * ```x``` を書く\n *\n * @param x\n */\nfun a(x: Int) = x")
+      .hasLintViolationWithoutAutoCorrect(1, 1, OnlyKdocCommentRule.TAG_MESSAGE)
+  }
+
+  @Test
   fun `宣言の KDoc と文字列の中の記号は許す`() {
     val code =
       """

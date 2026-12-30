@@ -40,8 +40,9 @@ $RECYCLE.BIN/
 \#*\#
 .\#*
 
-# Claude Code の個人用設定
+# Claude Code の個人用設定と作業用の worktree
 .claude/settings.local.json
+.claude/worktrees/
 CLAUDE.local.md
 
 # ===== 機密情報 =====

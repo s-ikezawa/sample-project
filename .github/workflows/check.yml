@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      # 足されたファイルに検査を差し替えられないように、mise や Gradle より先に、直接動かす
+      - run: ./checks/files.sh
       - parallel:
           - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
             with:

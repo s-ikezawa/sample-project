@@ -2,6 +2,7 @@
   "format": ["kotlin"],
   "minTokens": 50,
   "minLines": 4,
+  "maxSize": "100mb",
   "similarity": 0.8,
   "mode": "weak",
   "ignorePattern": ["import [A-Za-z0-9_.*]+"],

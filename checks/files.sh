@@ -1,0 +1,68 @@
+#!/bin/sh
+# ほかの検査を外せるファイルや書き方がないかを検査する。
+# mise や Gradle の設定で差し替えられないように、Git とシェルだけで動かす。
+set -eu
+# 文字として壊れたバイトがあっても、その行を読み飛ばさない
+export LC_ALL=C
+cd "$(dirname "$0")/.."
+status=0
+
+report() {
+  [ -n "$2" ] || return 0
+  printf '%s\n%s\n\n' "$1" "$2" >&2
+  status=1
+}
+
+# git の失敗を見落とさないように、結果は必ず変数に入れてから使う（引数の中で呼ぶと set -e が効かない）
+files() {
+  git -c core.quotePath=false ls-files "$@"
+}
+
+# 見つからないとき（終了コード 1）だけを合格にする。検索そのものの失敗は、合格にしない
+search() {
+  code=0
+  git -c core.quotePath=false -c submodule.recurse=false grep --untracked -n "$@" -- 'apps/*.kt' || code=$?
+  [ "${code}" -le 1 ] || return "${code}"
+}
+
+set -- .
+while IFS= read -r pattern || [ -n "$pattern" ]; do
+  case "$pattern" in
+    '' | '#'*) ;;
+    *) set -- "$@" ":(exclude,glob)$pattern" ;;
+  esac
+done < checks/allowed-files.txt
+
+found=$(files --cached --others --exclude-standard -- "$@")
+report '置いてよいファイルの一覧（checks/allowed-files.txt）にありません。要らないファイルなら消し、必要なら一覧に足してよいかを人に確認してください。自分が作っていないファイルは、消さずに確認してください' "$found"
+
+found=$(files --cached --ignored --exclude-per-directory=.gitignore)
+report '.gitignore の対象なのに Git に登録されています。検査のツールが読み飛ばすので、登録を外すか、置き場所を変えてください' "$found"
+
+entries=$(files --stage)
+found=$(printf '%s\n' "$entries" | grep -E '^1[26]0000 ' || true)
+report 'シンボリックリンクとサブモジュールは置けません。検査のツールが読み飛ばします' "$found"
+
+# ツールは、隠しフォルダや test という名前のフォルダなどを、名前だけで検査の対象から外す
+kotlin=$(files --cached --others --exclude-standard -- '*.kt')
+found=$(printf '%s\n' "$kotlin" |
+  grep -vE '^apps/[^/]+/(ktlint-rules/)?src/(main|test)/kotlin/([a-z][a-z0-9]*/)*[A-Z][A-Za-z0-9]*\.kt$' || true)
+report 'Kotlin のフォルダ名は英小文字と数字、ファイル名は大文字で始まる英数字にしてください' "$found"
+
+found=$(printf '%s\n' "$kotlin" | grep -E '/src/main/kotlin/(.*/)?((test|spec)s?/|[^/]*Tests?\.kt$)' || true)
+report 'src/main では、test・tests・spec・specs というフォルダ名と、Test・Tests で終わるファイル名は使えません。検査が一部外れます' "$found"
+
+# UTF-8 の仕様で正しいバイトの並び。1〜2バイト、3バイト、4バイトの文字の順
+utf8='[\x00-\x7f]|[\xc2-\xdf][\x80-\xbf]'
+utf8="$utf8"'|\xe0[\xa0-\xbf][\x80-\xbf]|[\xe1-\xec\xee\xef][\x80-\xbf]{2}|\xed[\x80-\x9f][\x80-\xbf]'
+utf8="$utf8"'|\xf0[\x90-\xbf][\x80-\xbf]{2}|[\xf1-\xf3][\x80-\xbf]{3}|\xf4[\x80-\x8f][\x80-\xbf]{2}'
+found=$(search -lvP "^($utf8)*+\$")
+report 'UTF-8 として読めません。検査のツールが読み飛ばします' "$found"
+
+found=$(search -wE 'Suppress|SuppressWarnings')
+report '検査を黙らせる書き方は使えません。抑制せずにコードを直してください' "$found"
+
+found=$(search -iE 'jscpd:ignore')
+report '重複の検査を外す指示は書けません。重複を1か所にまとめてください' "$found"
+
+exit "$status"
