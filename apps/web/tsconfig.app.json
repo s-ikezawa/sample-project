@@ -1,0 +1,7 @@
+{
+  // 製品のコードだけを、型定義の間違いも含めて検査する
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "skipLibCheck": false },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx"]
+}

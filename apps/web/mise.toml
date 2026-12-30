@@ -16,7 +16,13 @@ run = "pnpm exec vite build"
 [tasks.typecheck]
 description = "型を検査する"
 depends = ["install"]
-run = ["pnpm exec tsrs", "pnpm exec tsrs -p tsconfig.node.json"]
+run = ["pnpm exec tsrs", "pnpm exec tsrs -p tsconfig.app.json"]
+
+[tasks.test]
+description = "テストを実行する（*.test.ts は Node.js、*.test.tsx はブラウザー）"
+depends = ["install", "install-browser"]
+# 渡した引数（ファイルの名前など）で、動かすテストを絞れる
+run = "pnpm exec vitest run"
 
 [tasks.lint]
 description = "コードの問題（Oxlint）と重複（jscpd）を検査する"
@@ -50,17 +56,18 @@ run = "pnpm exec oxfmt --check ."
 
 # push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
 [tasks.check]
-description = "すべての検査を実行する（型、lint、整形、ビルド）"
-depends = ["install"]
+description = "すべての検査を実行する（型、lint、整形、テスト、ビルド）"
+depends = ["install", "install-browser"]
 # 1つ失敗しても、残りの検査の結果も出す
 run = """
 check() {
   status=0
   pnpm exec tsrs || status=1
-  pnpm exec tsrs -p tsconfig.node.json || status=1
+  pnpm exec tsrs -p tsconfig.app.json || status=1
   node lint-rules.test.ts || status=1
   mise run lint || status=1
   pnpm exec oxfmt --check . || status=1
+  pnpm exec vitest run || status=1
   pnpm exec vite build || status=1
   return $status
 }
@@ -79,7 +86,7 @@ findings=$(
     printf '%s\n' "${output:-失敗しましたが、出力がありません: $*}"
   }
   inspect pnpm exec tsrs
-  inspect pnpm exec tsrs -p tsconfig.node.json
+  inspect pnpm exec tsrs -p tsconfig.app.json
   inspect pnpm exec oxlint --format=unix
   inspect pnpm exec oxfmt --check .
   inspect mise run --quiet duplicates
@@ -106,3 +113,9 @@ format
 [tasks.install]
 hide = true
 run = "pnpm install --frozen-lockfile --loglevel=error"
+
+# テストで使うブラウザー。playwright の版に合うものがあれば、何もしない
+[tasks.install-browser]
+hide = true
+depends = ["install"]
+run = "pnpm exec playwright install --only-shell chromium"

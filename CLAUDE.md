@@ -33,7 +33,9 @@
 | 起動（`http://127.0.0.1:5173`。止めるまで終了しない） | `mise run //apps/web:dev` |
 | ビルド | `mise run //apps/web:build` |
 | 型の検査 | `mise run //apps/web:typecheck` |
-| すべての検査（型、lint、整形、ビルド） | `mise run //apps/web:check` |
+| テスト（`*.test.ts` は Node.js、`*.test.tsx` はブラウザー） | `mise run //apps/web:test` |
+| 一部のテストだけ（ファイルの名前の一部で指定する） | `mise run //apps/web:test OrderForm` |
+| すべての検査（型、lint、整形、テスト、ビルド） | `mise run //apps/web:check` |
 | lint（問題と複雑度は Oxlint、重複は jscpd。コミット時にも動く） | `mise run //apps/web:lint` |
 | 重複の検査だけ | `mise run //apps/web:duplicates` |
 | 整形 | `mise run //apps/web:format` |

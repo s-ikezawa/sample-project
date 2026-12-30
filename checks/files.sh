@@ -92,4 +92,8 @@ found=$(printf '%s\n' "$kotlin" | grep -E '^apps/[^/]+/src/test/kotlin/' | while
 done)
 report 'テストは、名前が Test で終わるファイルに、abstract でないクラスで FunSpec({ … }) の形で書いてください。ほかの形は、動かないまま合格することがあります' "$found"
 
+matches=$(search -E "from ['\"]vitest")
+found=$(printf '%s\n' "$matches" | grep '/src/' | grep -vE '^[^:]+\.test\.tsx?:' || true)
+report 'Vitest は、名前が .test.ts か .test.tsx で終わるファイルだけで使えます。ほかの名前のファイルに書いたテストは動きません' "$found"
+
 exit "$status"
