@@ -24,6 +24,16 @@ depends = ["install", "install-browser"]
 # 渡した引数（ファイルの名前など）で、動かすテストを絞れる
 run = "pnpm exec vitest run"
 
+# check にも含まれる。部品（*.tsx）は、ブラウザーで動かすと時間がかかるので対象にしない。設定は stryker.config.json
+[tasks.mutation]
+description = "ミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる）"
+depends = ["install"]
+run = """
+pnpm exec stryker run && exit
+echo '[Survived] か [NoCoverage] と出た箇所は、+ の行のように壊しても、テストが気づきません。抜けている仕様のテストを足してください。動きが変わらない壊し方なら、要らない条件を消すか、Math.min などで書き直してください（apps/web/CLAUDE.md）' >&2
+exit 1
+"""
+
 [tasks.lint]
 description = "コードの問題（Oxlint）と重複（jscpd）を検査する"
 depends = ["install"]
@@ -56,7 +66,7 @@ run = "pnpm exec oxfmt --check ."
 
 # push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
 [tasks.check]
-description = "すべての検査を実行する（型、lint、整形、テスト、ビルド）"
+description = "すべての検査を実行する（型、lint、整形、テスト、ミューテーションテスト、ビルド）"
 depends = ["install", "install-browser"]
 # 1つ失敗しても、残りの検査の結果も出す
 run = """
@@ -67,7 +77,8 @@ check() {
   node lint-rules.test.ts || status=1
   mise run lint || status=1
   pnpm exec oxfmt --check . || status=1
-  pnpm exec vitest run || status=1
+  # テストが失敗しているときは、壊して試しても意味がない
+  { pnpm exec vitest run && mise run mutation; } || status=1
   pnpm exec vite build || status=1
   return $status
 }

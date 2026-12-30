@@ -48,4 +48,47 @@ const exports: CreateRule = {
   }),
 };
 
-export default { meta: { name: "local" }, rules: { comments, exports } };
+// ミューテーションテスト（Stryker）は as の中を読み飛ばすので、処理があってもテストの不足に気づけない
+const assertions: CreateRule = {
+  create: (context) => {
+    let depth = 0;
+    const reportInside = (node: NonNullable<Parameters<Context["sourceCode"]["getText"]>[0]>): void => {
+      if (depth > 0) {
+        context.report({
+          node,
+          message:
+            "as の中に処理を書かない。ミューテーションテストが読み飛ばす。satisfies か型注釈を使うか、処理を外に出す",
+        });
+      }
+    };
+    return {
+      TSAsExpression(): void {
+        depth += 1;
+      },
+      "TSAsExpression:exit"(): void {
+        depth -= 1;
+      },
+      ArrowFunctionExpression: reportInside,
+      BinaryExpression: reportInside,
+      CallExpression: reportInside,
+      ChainExpression: reportInside,
+      ConditionalExpression: reportInside,
+      FunctionExpression: reportInside,
+      LogicalExpression: reportInside,
+      NewExpression: reportInside,
+      TemplateLiteral(node): void {
+        if (node.expressions.length > 0) {
+          reportInside(node);
+        }
+      },
+      UnaryExpression(node): void {
+        // -1 のような負の数は、処理ではなくただの値
+        if (node.operator !== "-" || node.argument.type !== "Literal") {
+          reportInside(node);
+        }
+      },
+    };
+  },
+};
+
+export default { meta: { name: "local" }, rules: { assertions, comments, exports } };
