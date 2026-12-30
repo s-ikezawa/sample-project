@@ -1,6 +1,33 @@
 # 既定の規則から変えるものだけを書く（build.gradle.kts の buildUponDefaultConfig）
 
+comments:
+  OutdatedDocumentation:
+    active: true
+  UndocumentedPublicClass:
+    active: true
+  UndocumentedPublicFunction:
+    active: true
+  UndocumentedPublicProperty:
+    active: true
+
 complexity:
+  # 入れ子の深さを重く数える、読みにくさの指標。NestedBlockDepth は routing {} や map {} などの
+  # ラムダの中を見ないので、その中の入れ子はこの規則だけが見つける
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 10
+  # 波括弧のない when の枝は数えない（sealed や enum だけでなく、条件式の when も）
+  CyclomaticComplexMethod:
+    ignoreSimpleWhenEntries: true
+  # private 関数は TooManyFunctions で数えないので、処理を移し続けて大きくなったクラスはここで止める
+  LargeClass:
+    allowedLines: 300
+  # 1つでも名前を付ける。Java の関数や vararg など、名前を付けられない呼び出しは対象外
+  NamedArguments:
+    active: true
+    allowedArguments: 0
+  NestedBlockDepth:
+    allowedDepth: 3
   TooManyFunctions:
     ignorePrivate: true
 

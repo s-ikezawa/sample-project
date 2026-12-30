@@ -3,6 +3,8 @@ import "hk:/Builtins.pkl"
 
 hooks {
   ["pre-commit"] {
+    // ステージしていない変更をよけて、コミットする内容だけを検査する
+    stash = "git"
     steps {
       // ステージした差分だけを検査する。履歴全体は CI（.github/workflows/betterleaks.yml）で検査する
       ["betterleaks"] = (Builtins.betterleaks) {
@@ -14,6 +16,13 @@ hooks {
         dir = "apps/api-server"
         glob = List("**/*.kt", "**/*.kts")
         check = "mise run format-check-files {{files}}"
+      }
+
+      // 変えていないファイルとの重複も見つけるため、全体を検査する
+      ["api-server-duplicates"] {
+        dir = "apps/api-server"
+        glob = List("src/main/**/*.kt", "ktlint-rules/src/main/**/*.kt")
+        check = "mise run duplicates"
       }
     }
   }

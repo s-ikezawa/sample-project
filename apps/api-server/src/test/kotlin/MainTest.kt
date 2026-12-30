@@ -10,9 +10,9 @@ class MainTest {
   fun `health は 200 と OK を返す`() = testApplication {
     application { module() }
 
-    val response = client.get("/health")
+    val response = client.get(urlString = "/health")
 
-    assertEquals(HttpStatusCode.OK, response.status)
-    assertEquals("OK", response.bodyAsText())
+    assertEquals(expected = HttpStatusCode.OK, actual = response.status)
+    assertEquals(expected = "OK", actual = response.bodyAsText())
   }
 }
