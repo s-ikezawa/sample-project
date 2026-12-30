@@ -1,7 +1,7 @@
 {
   "compilerOptions": {
     "target": "es2023",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "lib": ["ES2023", "DOM"],
     "types": ["vite/client"],
     "jsx": "react-jsx",
 
@@ -13,7 +13,8 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
-    "skipLibCheck": true,
+    // true にすると、src に書いた .d.ts の間違いも見逃す
+    "skipLibCheck": false,
 
     "strict": true,
     "exactOptionalPropertyTypes": true,
@@ -25,5 +26,5 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src"]
 }

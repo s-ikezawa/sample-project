@@ -47,4 +47,5 @@ apps/web/pnpm-workspace.yaml
 apps/web/src/**/*.ts
 apps/web/src/**/*.tsx
 apps/web/tsconfig.json
+apps/web/tsconfig.vite.json
 apps/web/vite.config.ts

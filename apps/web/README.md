@@ -19,7 +19,7 @@ mise install
 |---|---|---|
 | 起動 | `mise run dev` | `mise run //apps/web:dev` |
 | ビルド | `mise run build` | `mise run //apps/web:build` |
-| 型の検査 | `mise run typecheck` | `mise run //apps/web:typecheck` |
+| 型の検査（[tsrs](https://github.com/oxc-project/tsrs)） | `mise run typecheck` | `mise run //apps/web:typecheck` |
 | すべての検査 | `mise run check` | `mise run //apps/web:check` |
 
 起動したら、ブラウザーで `http://127.0.0.1:5173` を開きます。

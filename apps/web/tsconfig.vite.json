@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    // Vite の型定義は、@types/node がないとエラーになる。依存を増やさないために検査を省く
+    "skipLibCheck": true
+  },
+  "include": ["vite.config.ts"]
+}
