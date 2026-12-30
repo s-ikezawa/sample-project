@@ -14,6 +14,9 @@ dependencies {
   compileOnly("io.github.ktlint.core:ktlint-rule-engine-core:$ktlintVersion")
 
   testImplementation(kotlin("test"))
+  testImplementation(platform("org.junit:junit-bom:6.1.3"))
+  testRuntimeOnly("org.junit.jupiter:junit-jupiter")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
   testImplementation("io.github.ktlint.core:ktlint-cli-ruleset-core:$ktlintVersion")
   testImplementation("io.github.ktlint.core:ktlint-test:$ktlintVersion")
   testRuntimeOnly("org.slf4j:slf4j-simple:2.0.20")
@@ -25,6 +28,8 @@ kotlin {
 
 tasks.test {
   useJUnitPlatform()
+  // 値を返す @Test など、JUnit が警告だけ出して動かさないテストを失敗にする
+  systemProperty("junit.platform.discovery.issue.severity.critical", "warning")
 
   // @Ignore や assumeTrue で飛ばしたテストを、成功として扱わない
   val results = reports.junitXml.outputLocation

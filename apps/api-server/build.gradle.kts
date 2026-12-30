@@ -17,6 +17,9 @@ dependencies {
   runtimeOnly("ch.qos.logback:logback-classic:1.6.10")
 
   testImplementation(kotlin("test"))
+  testImplementation(platform("org.junit:junit-bom:6.1.3"))
+  testRuntimeOnly("org.junit.jupiter:junit-jupiter")
+  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
   testImplementation("io.ktor:ktor-server-test-host")
 }
 
@@ -42,6 +45,8 @@ application {
 
 tasks.test {
   useJUnitPlatform()
+  // 値を返す @Test など、JUnit が警告だけ出して動かさないテストを失敗にする
+  systemProperty("junit.platform.discovery.issue.severity.critical", "warning")
 }
 
 detekt {

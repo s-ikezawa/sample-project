@@ -49,10 +49,14 @@ found=$(printf '%s\n' "$kotlin" |
   grep -vE '^apps/[^/]+/(ktlint-rules/)?src/(main|test)/kotlin/([a-z][a-z0-9]*/)*[A-Z][A-Za-z0-9]*\.kt$' || true)
 report 'Kotlin のフォルダ名は英小文字と数字、ファイル名は大文字で始まる英数字にしてください' "$found"
 
-found=$(printf '%s\n' "$kotlin" | grep -E '/src/main/kotlin/(.*/)?(tests?/|[^/]*Tests?\.kt$)' || true)
-report 'src/main では、test・tests というフォルダ名と、Test・Tests で終わるファイル名は使えません。検査が一部外れます' "$found"
+found=$(printf '%s\n' "$kotlin" | grep -E '/src/main/kotlin/(.*/)?((test|spec)s?/|[^/]*Tests?\.kt$)' || true)
+report 'src/main では、test・tests・spec・specs というフォルダ名と、Test・Tests で終わるファイル名は使えません。検査が一部外れます' "$found"
 
-found=$(search -lvP '^([\x00-\x7f]|[\xc2-\xdf][\x80-\xbf]|[\xe0-\xef][\x80-\xbf]{2}|[\xf0-\xf4][\x80-\xbf]{3})*+$')
+# UTF-8 の仕様で正しいバイトの並び。1〜2バイト、3バイト、4バイトの文字の順
+utf8='[\x00-\x7f]|[\xc2-\xdf][\x80-\xbf]'
+utf8="$utf8"'|\xe0[\xa0-\xbf][\x80-\xbf]|[\xe1-\xec\xee\xef][\x80-\xbf]{2}|\xed[\x80-\x9f][\x80-\xbf]'
+utf8="$utf8"'|\xf0[\x90-\xbf][\x80-\xbf]{2}|[\xf1-\xf3][\x80-\xbf]{3}|\xf4[\x80-\x8f][\x80-\xbf]{2}'
+found=$(search -lvP "^($utf8)*+\$")
 report 'UTF-8 として読めません。検査のツールが読み飛ばします' "$found"
 
 found=$(search -wE 'Suppress|SuppressWarnings')
