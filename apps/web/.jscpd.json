@@ -1,0 +1,13 @@
+{
+  "format": ["typescript", "tsx"],
+  "minTokens": 50,
+  "minLines": 4,
+  "maxSize": "100mb",
+  "similarity": 0.8,
+  "mode": "weak",
+  "ignore": ["**/*.test.ts", "**/*.test.tsx"],
+  "ignorePattern": ["import [^;]+;"],
+  "reporters": ["console-full"],
+  "exitCode": 1,
+  "failOnEmpty": true
+}

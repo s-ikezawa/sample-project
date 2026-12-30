@@ -1,5 +1,5 @@
 #!/bin/sh
-# Claude Code が Kotlin のファイルを編集した直後に整形する（.claude/settings.json の PostToolUse）。
+# Claude Code がコードを編集した直後に、アプリの format-files で整形する（.claude/settings.json の PostToolUse）。
 # 自動で直せない指摘は、終了コード 2 と標準エラー出力で Claude に返す。
 file=$(jq -r '.tool_input.file_path // empty') || {
   echo "フックの入力を jq で読めませんでした" >&2
@@ -7,7 +7,7 @@ file=$(jq -r '.tool_input.file_path // empty') || {
 }
 
 case "$file" in
-  *.kt | *.kts) ;;
+  *.kt | *.kts | *.ts | *.tsx) ;;
   *) exit 0 ;;
 esac
 [ -f "$file" ] || exit 0
@@ -27,6 +27,6 @@ path=${path#apps/}
 cd "$root/apps/${path%%/*}" || exit 2
 
 output=$(mise run --quiet format-files "${path#*/}" 2>&1) && exit 0
-findings=$(printf '%s\n' "$output" | grep -E '\.kts?:[0-9]+:[0-9]+:' | sort -u)
+findings=$(printf '%s\n' "$output" | grep -E '\.(kts?|tsx?):[0-9]+:[0-9]+:' | sort -u)
 printf '%s\n' "${findings:-$output}" >&2
 exit 2

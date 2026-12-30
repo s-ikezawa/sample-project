@@ -21,10 +21,20 @@ mise install
 | ビルド | `mise run build` | `mise run //apps/web:build` |
 | 型の検査（[tsrs](https://github.com/oxc-project/tsrs)） | `mise run typecheck` | `mise run //apps/web:typecheck` |
 | すべての検査 | `mise run check` | `mise run //apps/web:check` |
+| lint（[Oxlint](https://oxc.rs/docs/guide/usage/linter)） | `mise run lint` | `mise run //apps/web:lint` |
+| 重複の検査だけ | `mise run duplicates` | `mise run //apps/web:duplicates` |
+| 整形（[Oxfmt](https://oxc.rs/docs/guide/usage/formatter)） | `mise run format` | `mise run //apps/web:format` |
+| 整形の検査 | `mise run format-check` | `mise run //apps/web:format-check` |
 
 起動したら、ブラウザーで `http://127.0.0.1:5173` を開きます。
 
+コミットのときに、lint と整形の検査が動きます。整形で止まったら「整形」を実行してください。
+
 push の前には、すべての検査が動きます。1つでも失敗すると push が止まります。CI でも同じ検査をします。
+
+## コードの書き方
+
+[CLAUDE.md](CLAUDE.md) にまとめています。lint の規則は [.oxlintrc.json](.oxlintrc.json) に、Oxlint にない規則は [lint-rules.ts](lint-rules.ts) にあります。
 
 ## ライブラリーの追加
 

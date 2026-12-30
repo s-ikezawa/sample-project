@@ -22,12 +22,18 @@
       "Edit(/apps/api-server/config/**)",
       "Edit(/apps/api-server/ktlint-rules/**)",
       "Edit(/apps/api-server/src/test/kotlin/io/kotest/**)",
+      "Edit(/apps/web/.jscpd.json)",
+      "Edit(/apps/web/.oxfmtrc.json)",
+      "Edit(/apps/web/.oxlintrc.json)",
+      "Edit(/apps/web/config/**)",
       "Edit(/apps/web/index.html)",
+      "Edit(/apps/web/lint-rules.ts)",
+      "Edit(/apps/web/lint-rules.test.ts)",
       "Edit(/apps/web/mise.toml)",
       "Edit(/apps/web/package.json)",
       "Edit(/apps/web/pnpm-workspace.yaml)",
       "Edit(/apps/web/tsconfig.json)",
-      "Edit(/apps/web/tsconfig.vite.json)",
+      "Edit(/apps/web/tsconfig.node.json)",
       "Edit(/apps/web/vite.config.ts)"
     ]
   },
@@ -38,7 +44,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/format-kotlin.sh",
+            "command": "${CLAUDE_PROJECT_DIR}/.claude/hooks/format-on-edit.sh",
             "args": [],
             "timeout": 60
           }
