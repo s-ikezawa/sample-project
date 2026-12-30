@@ -139,6 +139,9 @@ style:
     ignoreRanges: true
   ReturnCount:
     excludeGuardClauses: true
+  # import せずに使うと、ArchitectureTest が層の依存の違反を見落とす
+  UnnecessaryFullyQualifiedName:
+    active: true
 
   # 整形は ktlint に任せる
   MaxLineLength:

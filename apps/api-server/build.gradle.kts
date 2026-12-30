@@ -17,7 +17,9 @@ dependencies {
   implementation("io.ktor:ktor-server-cio")
   runtimeOnly("ch.qos.logback:logback-classic:1.6.10")
 
+  testImplementation("com.tngtech.archunit:archunit:1.5.1")
   testImplementation("io.kotest:kotest-assertions-core:6.3.0")
+  testImplementation("io.kotest:kotest-property:6.3.0")
   testImplementation("io.kotest:kotest-runner-junit6:6.3.0")
   testImplementation("io.ktor:ktor-server-test-host")
 }
@@ -45,6 +47,8 @@ application {
 tasks.test {
   // Kotest を動かす土台として使う。厳しさの設定は src/test/kotlin/io/kotest/provided/ProjectConfig.kt にある
   useJUnitPlatform()
+  // ArchitectureTest がソースの import も読むので、変わったら動かし直す
+  inputs.dir("src/main/kotlin")
   // 既定では例外の名前しか出ず、失敗の理由が分からない
   testLogging.exceptionFormat = TestExceptionFormat.FULL
   // 飛ばしたテストの名前も出す
