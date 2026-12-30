@@ -8,6 +8,13 @@ hooks {
       ["betterleaks"] = (Builtins.betterleaks) {
         scan = "staged"
       }
+
+      // ktlint と独自の規則は api-server の mise.toml にあるので、そのフォルダのタスクを呼び出す
+      ["api-server-ktlint"] {
+        dir = "apps/api-server"
+        glob = List("**/*.kt", "**/*.kts")
+        check = "mise run format-check-files {{files}}"
+      }
     }
   }
 }
