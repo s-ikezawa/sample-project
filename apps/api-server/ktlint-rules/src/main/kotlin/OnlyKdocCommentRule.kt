@@ -34,7 +34,7 @@ class OnlyKdocCommentRule :
       parent?.elementType == ElementType.VALUE_PARAMETER -> PARAMETER_MESSAGE
       !isOnDocumentedDeclaration() -> KDOC_MESSAGE
       content.isBlank() -> EMPTY_MESSAGE
-      content.hasTagWithoutDescription() -> TAG_MESSAGE
+      content.replace(CODE_BLOCK, "(コード)").hasTagWithoutDescription() -> TAG_MESSAGE
       else -> null
     }
   }
@@ -64,6 +64,7 @@ class OnlyKdocCommentRule :
     const val EMPTY_MESSAGE = "KDoc の中身がない。名前と型から分からないことを書く"
     const val TAG_MESSAGE = "@property と @param には説明を書く"
 
+    private val CODE_BLOCK = Regex("""```.*?```""", RegexOption.DOT_MATCHES_ALL)
     private val DESCRIBED_TAG = Regex("""^@(?:property|param)\b(.*(?:\n(?!@).*)*)""", RegexOption.MULTILINE)
     private val WHITESPACE = Regex("""\s+""")
     private val LOCAL_SCOPES = setOf(ElementType.BLOCK, ElementType.OBJECT_LITERAL)

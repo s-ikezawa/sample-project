@@ -66,6 +66,12 @@ class OnlyKdocCommentRuleTest {
   }
 
   @Test
+  fun `コードブロックの中の param は説明がなくても許す`() {
+    assertThatCode("/**\n * 例\n *\n * ```\n * @param x\n * @Foo\n * ```\n */\nclass A")
+      .hasNoLintViolations()
+  }
+
+  @Test
   fun `宣言の KDoc と文字列の中の記号は許す`() {
     val code =
       """
