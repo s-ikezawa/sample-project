@@ -28,6 +28,7 @@
       "Edit(/apps/web/config/**)",
       "Edit(/apps/web/index.html)",
       "Edit(/apps/web/lint-rules-state.ts)",
+      "Edit(/apps/web/lint-rules-structure.ts)",
       "Edit(/apps/web/lint-rules.ts)",
       "Edit(/apps/web/lint-rules.test.ts)",
       "Edit(/apps/web/mise.toml)",

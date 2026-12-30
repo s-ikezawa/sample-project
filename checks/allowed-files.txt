@@ -45,6 +45,7 @@ apps/web/.oxlintrc.json
 apps/web/config/how-to-fix-lint.txt
 apps/web/index.html
 apps/web/lint-rules-state.ts
+apps/web/lint-rules-structure.ts
 apps/web/lint-rules.test.ts
 apps/web/lint-rules.ts
 apps/web/mise.toml
