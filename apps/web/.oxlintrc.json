@@ -10,6 +10,7 @@
   },
   "categories": { "correctness": "error", "suspicious": "error", "pedantic": "error", "perf": "error" },
   "rules": {
+    "local/assertions": "error",
     "local/comments": "error",
     "local/exports": "error",
 
@@ -85,6 +86,8 @@
     // 依存の追いにくさ
     "import/no-cycle": "error",
     "import/no-default-export": "error",
+    // checks/files.sh が、拡張子で読み込み先を見分ける
+    "import/extensions": ["error", "always", { "ignorePackages": true }],
 
     // React と画面。入力欄は、正しく label を付けても止まるので対象にしない
     "jsx-a11y/control-has-associated-label": ["error", { "ignoreElements": ["input", "select", "textarea"] }],
@@ -124,10 +127,11 @@
   },
   "overrides": [
     {
-      // 設定なので、理由をコメントに書く。Vite と Oxlint は default export を読む
-      "files": ["vite.config.ts", "lint-rules.ts"],
+      // 設定なので、理由をコメントに書く。Vite と Vitest と Oxlint は default export を読む
+      "files": ["vite.config.ts", "vitest.unit.config.ts", "lint-rules.ts"],
       "rules": { "import/no-default-export": "off", "local/comments": "off" }
     },
+    { "files": ["vitest.unit.setup.ts"], "rules": { "local/comments": "off" } },
     {
       "files": ["vitest.setup.ts"],
       // 設定なので、理由をコメントに書く。React の警告を受け取るために console.error を差し替える
@@ -137,6 +141,8 @@
       "files": ["src/**/*.test.ts", "src/**/*.test.tsx"],
       "plugins": ["vitest"],
       "rules": {
+        // テストはミューテーションテストの対象でない
+        "local/assertions": "off",
         // 自分のコードを偽物に替えると、つながりの間違いに気づけない。外とのやり取りは引数や props で受け取り、テストで替える
         "vitest/no-restricted-vi-methods": [
           "error",

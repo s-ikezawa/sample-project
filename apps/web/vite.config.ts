@@ -36,18 +36,18 @@ export default defineConfig({
     allowOnly: false,
     expect: { requireAssertions: true },
     reporters: ["default", rejectUntrustworthyTests],
-    // 画面が期待どおりにならないときは、この時間まで待ってから失敗する
-    testTimeout: 5000,
     // server の strictPort を引き継ぐと、ほかの場所で同時に動かしたテストが失敗する
     api: { strictPort: false },
     projects: [
-      { extends: true, test: { name: "unit", environment: "node", include: ["src/**/*.test.ts"] } },
+      "./vitest.unit.config.ts",
       {
         extends: true,
         test: {
           name: "browser",
           include: ["src/**/*.test.tsx"],
           setupFiles: ["./vitest.setup.ts"],
+          // 画面が期待どおりにならないときは、この時間まで待ってから失敗する
+          testTimeout: 5000,
           browser: {
             enabled: true,
             headless: true,

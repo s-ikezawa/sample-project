@@ -20,6 +20,27 @@ tester.run("コメントは /** … */ の説明だけを書ける", plugin.rule
   ],
 });
 
+tester.run("as の中に処理を書けない", plugin.rules.assertions, {
+  valid: [
+    'const a = { b: "c", d: [1, -2] } as const;',
+    "const a = { b: () => 1 } satisfies A;",
+    'const a = "b" as const;\nconst c = () => 1;',
+  ],
+  invalid: [
+    { code: "const a = { b: () => 1 } as const;", errors: 1 },
+    { code: "const a = { b: function () {} } as const;", errors: 1 },
+    { code: "const a = { b: c ? 1 : 2 } as const;", errors: 1 },
+    { code: "const a = [b + 1] as const;", errors: 1 },
+    { code: "const a = [b && c] as const;", errors: 1 },
+    { code: "const a = [!b] as const;", errors: 1 },
+    { code: "const a = [b?.c] as const;", errors: 1 },
+    { code: "const a = `b${c}` as const;", errors: 1 },
+    { code: "const a = f() as A;", errors: 1 },
+    { code: "const a = new B() as A;", errors: 1 },
+    { code: "const a = [[f()] as const, 1] as const;", errors: 1 },
+  ],
+});
+
 tester.run("公開するものには /** … */ の説明が要る", plugin.rules.exports, {
   valid: [
     "/** 説明。 */\nexport function f() {}",

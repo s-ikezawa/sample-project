@@ -52,7 +52,10 @@ apps/web/pnpm-lock.yaml
 apps/web/pnpm-workspace.yaml
 apps/web/src/**/*.ts
 apps/web/src/**/*.tsx
+apps/web/stryker.config.json
 apps/web/tsconfig.app.json
 apps/web/tsconfig.json
 apps/web/vite.config.ts
 apps/web/vitest.setup.ts
+apps/web/vitest.unit.config.ts
+apps/web/vitest.unit.setup.ts

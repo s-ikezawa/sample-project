@@ -71,7 +71,7 @@ report 'UTF-8 として読めません。検査のツールが読み飛ばしま
 found=$(search -wE 'Suppress|SuppressWarnings')
 report '検査を黙らせる書き方は使えません。抑制せずにコードを直してください' "$found"
 
-found=$(search -iE '(oxlint|eslint)-(disable|enable)|(oxfmt|prettier)-ignore')
+found=$(search -iE '(oxlint|eslint)-(disable|enable)|(oxfmt|prettier)-ignore|stryker (disable|restore)')
 report '検査を黙らせる書き方は使えません。抑制せずにコードを直してください' "$found"
 
 found=$(search -iE 'jscpd:ignore')
@@ -95,5 +95,22 @@ report 'テストは、名前が Test で終わるファイルに、abstract で
 matches=$(search -E "from ['\"]vitest")
 found=$(printf '%s\n' "$matches" | grep '/src/' | grep -vE '^[^:]+\.test\.tsx?:' || true)
 report 'Vitest は、名前が .test.ts か .test.tsx で終わるファイルだけで使えます。ほかの名前のファイルに書いたテストは動きません' "$found"
+
+# ミューテーションテストは、部品（.tsx）とテストのファイルに書いた処理を調べない
+matches=$(search -E "['\"][./][^'\"]*\.tsx['\"]")
+found=$(printf '%s\n' "$matches" | grep -E '^[^:]+/src/[^:]+\.ts:' || true)
+report '.ts から .tsx は読み込めません。部品でない処理は .ts に移し、部品は .test.tsx で確かめてください' "$found"
+
+found=$(search -E "['\"][./][^'\"]*\.test\.tsx?['\"]")
+report 'テストのファイルは、ほかのファイルから読み込めません。製品の処理は、テストでないファイルに書いてください' "$found"
+
+# 試す値の決め方は vitest.unit.setup.ts でそろえる。変えると、毎回違う値を試したり、試す数が減ったりする
+matches=$(search -E "['\"]fast-check['\"]")
+found=$(printf '%s\n' "$matches" | grep '/src/' | grep -vE '^[^:]+\.test\.ts:' || true)
+report 'fast-check は .test.ts だけで使えます。ほかのファイルでは seed が固定されません' "$found"
+
+matches=$(search --all-match -wE -e 'configureGlobal|numRuns|seed|[a-zA-Z]+AfterTimeLimit' -e 'fast-check')
+found=$(printf '%s\n' "$matches" | grep -E '^[^:]+\.test\.ts:' | grep -wE 'configureGlobal|numRuns|seed|[a-zA-Z]+AfterTimeLimit' || true)
+report 'fast-check が試す値の決め方は、テストの中で変えられません' "$found"
 
 exit "$status"

@@ -21,6 +21,7 @@ mise install
 | ビルド | `mise run build` | `mise run //apps/web:build` |
 | 型の検査（[tsrs](https://github.com/oxc-project/tsrs)） | `mise run typecheck` | `mise run //apps/web:typecheck` |
 | テスト（[Vitest](https://vitest.dev/)） | `mise run test` | `mise run //apps/web:test` |
+| ミューテーションテスト（[Stryker](https://stryker-mutator.io/)） | `mise run mutation` | `mise run //apps/web:mutation` |
 | すべての検査 | `mise run check` | `mise run //apps/web:check` |
 | lint（[Oxlint](https://oxc.rs/docs/guide/usage/linter)） | `mise run lint` | `mise run //apps/web:lint` |
 | 重複の検査だけ | `mise run duplicates` | `mise run //apps/web:duplicates` |
