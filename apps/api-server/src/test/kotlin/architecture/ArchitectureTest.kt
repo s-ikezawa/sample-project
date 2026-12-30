@@ -3,7 +3,6 @@ package architecture
 import com.tngtech.archunit.base.DescribedPredicate.not
 import com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage
 import com.tngtech.archunit.core.importer.ClassFileImporter
-import com.tngtech.archunit.core.importer.ImportOption
 import com.tngtech.archunit.lang.ArchRule
 import com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes
 import com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices
@@ -30,7 +29,7 @@ class ArchitectureTest :
           .notDependOnEachOther()
           .verify()
 
-        importsIn(folder = "adapter")
+        referencesIn(folder = "adapter")
           .filter { it.target.startsWith(prefix = "adapter.") }
           .filterNot { it.target.startsWith(prefix = "${it.adapterKind}.") }
           .shouldBeEmpty()
@@ -54,15 +53,18 @@ class ArchitectureTest :
           .onlyHaveDependentClassesThat()
           .haveNameMatching("MainKt(\\$.*)?")
           .verify()
+
+        listOf("domain", "usecase", "adapter")
+          .flatMap { referencesIn(folder = it) }
+          .filterNot { "." in it.target }
+          .shouldBeEmpty()
       }
     }
   })
 
 private val LANGUAGE = listOf("java.lang", "java.math", "java.time", "java.util", "kotlin", "org.jetbrains.annotations")
 
-private val PRODUCTION = ClassFileImporter()
-  .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-  .importPaths("build/classes/kotlin/main")
+private val PRODUCTION = ClassFileImporter().importPaths("build/classes/kotlin/main")
 
 private fun ArchRule.verify() = shouldNotThrowAny { check(PRODUCTION) }
 
@@ -78,36 +80,45 @@ private fun verifyDependencies(
     .resideInAnyPackage(*allowed.map { "$it.." }.toTypedArray())
     .verify()
 
-  importsIn(folder = layer)
-    .filterNot { line -> allowed.any { line.target.startsWith(prefix = "$it.") } }
+  referencesIn(folder = layer)
+    .filterNot { reference -> allowed.any { reference.target.startsWith(prefix = "$it.") } }
     .shouldBeEmpty()
 }
 
-private data class Import(
+private data class Reference(
   val file: String,
   val target: String,
 ) {
   val adapterKind = file.split("/").take(n = 2).joinToString(separator = ".")
 }
 
+private val COMMENT = Regex(pattern = """/\*.*?\*/""", option = RegexOption.DOT_MATCHES_ALL)
+private val PACKAGE = Regex(pattern = """^package .*""", option = RegexOption.MULTILINE)
+private val IMPORT = Regex(pattern = """^import (\S+)""", option = RegexOption.MULTILINE)
+private val LAYER_NAME = Regex(pattern = """(?<![\w.])((?:domain|usecase|adapter)(?:\.\w+)+)""")
+
 /**
- * ソースの import を集める。
+ * ソースから、import と、層のものを完全な名前で直接書いた箇所を集める。
  *
- * `value class` と `const val` はコンパイルすると中の値に置き換わり、ArchUnit からは依存が見えないので、import でも確かめる。
- * import せずに完全な名前で書くことは、detekt の UnnecessaryFullyQualifiedName が禁じる。
+ * `value class` と `const val` はコンパイルすると中の値に置き換わり、ArchUnit からは依存が見えないので、ソースでも確かめる。
+ * 文字だけを見るので、変数に層と同じ名前（`domain` など）を付けると誤って止まる。
  */
-private fun importsIn(
+private fun referencesIn(
   folder: String,
-): List<Import> {
+): List<Reference> {
   val root = File("src/main/kotlin")
   return root
     .resolve(relative = folder)
     .walk()
     .filter { it.extension == "kt" }
     .flatMap { file ->
-      file
-        .readLines()
-        .filter { it.startsWith(prefix = "import ") }
-        .map { Import(file = file.relativeTo(base = root).path, target = it.removePrefix(prefix = "import ")) }
-    }.toList()
+      val code = file
+        .readText()
+        .replace(regex = COMMENT, replacement = "")
+        .replace(regex = PACKAGE, replacement = "")
+        .replace(oldValue = "`", newValue = "")
+      (IMPORT.findAll(input = code) + LAYER_NAME.findAll(input = code))
+        .map { Reference(file = file.relativeTo(base = root).path, target = it.groupValues[1]) }
+    }.distinct()
+    .toList()
 }

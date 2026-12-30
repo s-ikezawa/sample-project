@@ -9,32 +9,45 @@ import io.kotest.matchers.shouldBe
 
 class PlaceOrderTest :
   FunSpec({
-    val order = Order(
+    fun order(
+      quantity: Int,
+    ) = Order(
       number = OrderNumber.of(value = "A-0001").shouldNotBeNull(),
-      quantity = Quantity.of(value = 1).shouldNotBeNull(),
+      quantity = Quantity.of(value = quantity).shouldNotBeNull(),
     )
 
     context("【サンプル】注文を受け付ける") {
       test("初めての番号なら、受け付けて保存する") {
-        val saved = mutableListOf<Order>()
-        val placeOrder = PlaceOrder(orders = repositoryOf { saved.add(element = it) })
+        val received = mutableListOf<Order>()
+        val placeOrder = PlaceOrder(
+          orders = repositoryOf {
+            received += it
+            null
+          },
+        )
 
-        placeOrder(order = order) shouldBe PlaceOrderResult.Placed
-        saved shouldBe listOf(element = order)
+        placeOrder(order = order(quantity = 1)) shouldBe PlaceOrderResult.Placed
+        received shouldBe listOf(element = order(quantity = 1))
       }
 
-      test("同じ番号の注文がすでにあれば、受け付けない") {
-        val placeOrder = PlaceOrder(orders = repositoryOf { false })
+      test("同じ番号で内容の違う注文がすでにあれば、受け付けない") {
+        val placeOrder = PlaceOrder(orders = repositoryOf { order(quantity = 1) })
 
-        placeOrder(order = order) shouldBe PlaceOrderResult.AlreadyPlaced
+        placeOrder(order = order(quantity = 2)) shouldBe PlaceOrderResult.AlreadyPlaced
+      }
+
+      test("同じ内容の再送は、受け付け済みとして成功にする") {
+        val placeOrder = PlaceOrder(orders = repositoryOf { order(quantity = 1) })
+
+        placeOrder(order = order(quantity = 1)) shouldBe PlaceOrderResult.Placed
       }
     }
   })
 
 private fun repositoryOf(
-  addIfAbsent: (Order) -> Boolean,
+  addIfAbsent: (Order) -> Order?,
 ) = object : OrderRepository {
   override fun addIfAbsent(
     order: Order,
-  ): Boolean = addIfAbsent(order)
+  ): Order? = addIfAbsent(order)
 }

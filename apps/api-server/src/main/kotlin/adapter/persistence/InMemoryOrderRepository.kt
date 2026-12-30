@@ -11,5 +11,5 @@ class InMemoryOrderRepository : OrderRepository {
 
   override fun addIfAbsent(
     order: Order,
-  ): Boolean = orders.putIfAbsent(order.number, order) == null
+  ): Order? = orders.putIfAbsent(order.number, order)
 }

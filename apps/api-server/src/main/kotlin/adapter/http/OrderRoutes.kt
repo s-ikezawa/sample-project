@@ -15,7 +15,10 @@ import usecase.PlaceOrderResult
  * 【サンプル実装】注文の HTTP の入り口。
  *
  * `PUT /orders/{number}?quantity={quantity}` は、注文を受け付けると 201、
- * 番号か数量が正しくなければ 400、同じ番号の注文がすでにあれば 409 を返す。
+ * 番号か数量が正しくなければ 400、同じ番号で内容の違う注文がすでにあれば 409 を返す。
+ * 同じ内容の再送には 201 を返す。本文は空で、400 の理由は返さない。
+ *
+ * 数量は `1` のような半角の10進数だけを受け取り、`+1` や `01` は 400 にする。
  */
 fun Route.orderRoutes(
   placeOrder: PlaceOrder,
@@ -38,6 +41,8 @@ private fun place(
 
 private fun Parameters.toOrder(): Order? {
   val number = get(name = "number")?.let { OrderNumber.of(value = it) } ?: return null
-  val quantity = get(name = "quantity")?.toIntOrNull()?.let { Quantity.of(value = it) } ?: return null
+  val quantity = get(name = "quantity")?.toDecimalOrNull()?.let { Quantity.of(value = it) } ?: return null
   return Order(number = number, quantity = quantity)
 }
+
+private fun String.toDecimalOrNull(): Int? = toIntOrNull()?.takeIf { it.toString() == this }
