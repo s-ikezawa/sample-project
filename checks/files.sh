@@ -4,6 +4,8 @@
 set -eu
 # 文字として壊れたバイトがあっても、その行を読み飛ばさない
 export LC_ALL=C
+# 設定されていると、cd が移動先を出力する
+unset CDPATH
 cd "$(dirname "$0")/.."
 status=0
 
@@ -108,6 +110,31 @@ report 'テストのファイルは、ほかのファイルから読み込めま
 matches=$(search -E "(from|import) *\(? *['\"]\.[^'\"]*['\"]")
 found=$(printf '%s\n' "$matches" | grep -vE "['\"]\.[^'\"]*\.(tsx?|css|json|svg|png)(\?[^'\"]*)?['\"]" || true)
 report '読み込むファイルの拡張子は、.ts や .tsx のように、実際のファイルのとおりに書いてください' "$found"
+
+# apps/web/src/features/order/… なら apps/web/src/features/order。app の中は1つの範囲とみなす
+area() {
+  printf '%s\n' "$1" | sed -E 's#^(.*/src/(app|(features|shared)/[^/]+))/.*$#\1#'
+}
+
+# 画面の全体は main.tsx だけが使うので、同じ app の中でも外から使うとみなす
+used_from_outside() {
+  case "$1" in
+    */src/app/main.tsx) return 0 ;;
+  esac
+  [ "$(area "$1")" != "$(area "$2")" ]
+}
+
+# 部品はミューテーションテストの対象でないので、テストがなくても気づけない
+matches=$(search -oE "['\"]\.[^'\"]*\.tsx['\"]")
+found=$(printf '%s\n' "$matches" | grep -vE '^[^:]+\.test\.tsx:' | tr -d "'\"" | while IFS=: read -r file _ source; do
+  [ -f "$(dirname "$file")/$source" ] || continue
+  component=$(cd "$(dirname "$file")/$(dirname "$source")" && pwd)/$(basename "$source")
+  component=${component#"$PWD/"}
+  if used_from_outside "$file" "$component" && [ ! -f "${component%.tsx}.test.tsx" ]; then
+    printf '%s\n' "$component"
+  fi
+done | sort -u)
+report 'フォルダの外か main.tsx から使う部品には、隣に同じ名前の .test.tsx が必要です。中だけで使う部品は、それを使う部品のテストで確かめてください' "$found"
 
 # 試す値の決め方は vitest.unit.setup.ts でそろえる。変えると、毎回違う値を試したり、試す数が減ったりする
 matches=$(search -E "['\"]fast-check['\"]")

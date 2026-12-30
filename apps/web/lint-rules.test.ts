@@ -1,6 +1,7 @@
 import { RuleTester } from "oxlint/plugins-dev";
 
 import statePlugin from "./lint-rules-state.ts";
+import structurePlugin from "./lint-rules-structure.ts";
 import plugin from "./lint-rules.ts";
 
 const tester = new RuleTester({ languageOptions: { parserOptions: { lang: "tsx" } } });
@@ -204,5 +205,55 @@ tester.run("製品の関数は test の中だけで呼べる", plugin.rules.call
     { code: `${IMPORT}describe("a", () => { test.each([next(1)])("b", () => {}); });`, errors: 1 },
     { code: `${IMPORT}const a = [1].map((b) => next(b));`, errors: 1 },
     { code: `${IMPORT}const a = values.filter((b) => next(b));`, errors: 1 },
+  ],
+});
+
+const file = (path: string): string => decodeURIComponent(new URL(path, import.meta.url).pathname);
+const ORDER = file("src/features/order/a.ts");
+const SHARED = file("src/shared/money/a.ts");
+
+tester.run("機能から使えるのは同じ機能と shared だけで、app はすべてを使える", structurePlugin.rules.direction, {
+  valid: [
+    { code: 'import { a } from "./b.ts";', filename: ORDER },
+    { code: 'import { a } from "../b.ts";', filename: file("src/features/order/c/a.ts") },
+    { code: 'import { a } from "../../shared/money/a.ts";', filename: ORDER },
+    { code: 'import { a } from "../date/a.ts";', filename: SHARED },
+    { code: 'import { a } from "../features/order/a.ts";', filename: file("src/app/a.ts") },
+    { code: 'import { useState } from "react";', filename: ORDER },
+    { code: 'import { a } from "./src/features/order/a.ts";', filename: file("a.ts") },
+    { code: "export const a = 1;", filename: ORDER },
+  ],
+  invalid: [
+    { code: 'import { a } from "../cart/a.ts";', filename: ORDER, errors: 1 },
+    { code: 'import type { A } from "../cart/a.ts";', filename: ORDER, errors: 1 },
+    { code: 'import "../orders/a.ts";', filename: ORDER, errors: 1 },
+    { code: 'import { a } from "../../app/a.ts";', filename: ORDER, errors: 1 },
+    { code: 'import { a } from "../../features/order/a.ts";', filename: SHARED, errors: 1 },
+    { code: 'import { a } from "../../app/a.ts";', filename: SHARED, errors: 1 },
+    { code: 'export { a } from "../cart/a.ts";', filename: ORDER, errors: 1 },
+    { code: 'export * from "../cart/a.ts";', filename: ORDER, errors: 1 },
+    { code: 'const a = import("../cart/a.ts");', filename: ORDER, errors: 1 },
+    { code: "const a = import(`../cart/a.ts`);", filename: ORDER, errors: 1 },
+    { code: 'type A = import("../cart/a.ts").A;', filename: ORDER, errors: 1 },
+  ],
+});
+
+tester.run("ファイルは決めたフォルダに、目的の名前で置く", structurePlugin.rules.folders, {
+  valid: [
+    { code: "a;", filename: file("src/app/a.ts") },
+    { code: "a;", filename: ORDER },
+    { code: "a;", filename: SHARED },
+    { code: "a;", filename: file("src/features/order/form/a.ts") },
+    { code: "a;", filename: file("vite.config.ts") },
+  ],
+  invalid: [
+    { code: "a;", filename: file("src/a.ts"), errors: 1 },
+    { code: "a;", filename: file("src/pages/order/a.ts"), errors: 1 },
+    { code: "a;", filename: file("src/features/a.ts"), errors: 1 },
+    { code: "a;", filename: file("src/shared/a.ts"), errors: 1 },
+    { code: "a;", filename: file("src/shared/utils/a.ts"), errors: 1 },
+    { code: "a;", filename: file("src/shared/util/a.ts"), errors: 1 },
+    { code: "a;", filename: file("src/features/order/components/a.ts"), errors: 1 },
+    { code: "a;", filename: file("src/app/hooks/a.ts"), errors: 1 },
   ],
 });

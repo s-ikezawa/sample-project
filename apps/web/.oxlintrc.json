@@ -1,7 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "promise"],
-  "jsPlugins": ["./lint-rules.ts", "./lint-rules-state.ts"],
+  "jsPlugins": ["./lint-rules.ts", "./lint-rules-state.ts", "./lint-rules-structure.ts"],
   "options": {
     // 型の情報は tsrs から取る
     "typeAware": true,
@@ -16,6 +16,8 @@
     "local/failures": "error",
     "state/initial": "error",
     "state/readonly": "error",
+    "structure/direction": "error",
+    "structure/folders": "error",
 
     // 型の抜け道
     "typescript/ban-ts-comment": ["error", { "ts-expect-error": true }],
@@ -131,7 +133,13 @@
   "overrides": [
     {
       // 設定なので、理由をコメントに書く。Vite と Vitest と Oxlint は default export を読む
-      "files": ["vite.config.ts", "vitest.unit.config.ts", "lint-rules.ts", "lint-rules-state.ts"],
+      "files": [
+        "vite.config.ts",
+        "vitest.unit.config.ts",
+        "lint-rules.ts",
+        "lint-rules-state.ts",
+        "lint-rules-structure.ts"
+      ],
       "rules": { "import/no-default-export": "off", "local/comments": "off" }
     },
     {
@@ -148,6 +156,36 @@
                 "message": "フックは .tsx に書く。計算や判断は、React を使わない関数にして .ts に書く"
               }
             ]
+          }
+        ]
+      }
+    },
+    {
+      // 部品が通信を直接呼ぶと、テストで成功と失敗を選べない
+      "files": ["src/**/*.tsx"],
+      "rules": {
+        "eslint/no-restricted-globals": [
+          "error",
+          {
+            "name": "fetch",
+            "message": "通信は .ts の関数に書く。部品はそれを import せず、app から props で受け取る"
+          },
+          {
+            "name": "XMLHttpRequest",
+            "message": "通信は .ts の関数に書く。部品はそれを import せず、app から props で受け取る"
+          }
+        ],
+        "eslint/no-restricted-properties": [
+          "error",
+          {
+            "object": "window",
+            "property": "fetch",
+            "message": "通信は .ts の関数に書く。部品はそれを import せず、app から props で受け取る"
+          },
+          {
+            "object": "globalThis",
+            "property": "fetch",
+            "message": "通信は .ts の関数に書く。部品はそれを import せず、app から props で受け取る"
           }
         ]
       }
@@ -225,7 +263,7 @@
     },
     {
       // Oxlint と Vitest の型は、書き換えられる形で定義されている
-      "files": ["lint-rules.ts", "lint-rules-state.ts", "vite.config.ts"],
+      "files": ["lint-rules.ts", "lint-rules-state.ts", "lint-rules-structure.ts", "vite.config.ts"],
       "rules": { "typescript/prefer-readonly-parameter-types": "off" }
     }
   ]

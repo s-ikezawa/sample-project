@@ -36,7 +36,7 @@ push の前には、すべての検査が動きます。1つでも失敗する�
 
 ## コードとテストの書き方
 
-[CLAUDE.md](CLAUDE.md) にまとめています。lint の規則は [.oxlintrc.json](.oxlintrc.json) に、Oxlint にない規則は [lint-rules.ts](lint-rules.ts) と [lint-rules-state.ts](lint-rules-state.ts) にあります。
+[CLAUDE.md](CLAUDE.md) にまとめています。lint の規則は [.oxlintrc.json](.oxlintrc.json) に、Oxlint にない規則は [lint-rules.ts](lint-rules.ts)、[lint-rules-state.ts](lint-rules-state.ts)、[lint-rules-structure.ts](lint-rules-structure.ts) にあります。
 
 ## ライブラリーの追加
 
