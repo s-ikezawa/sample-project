@@ -184,7 +184,8 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
       }
     if (missed.isNotEmpty()) {
       throw GradleException(
-        "次のように壊しても、テストが気づきません。仕様から期待値を決めて、テストを足してください\n" +
+        "次のように壊しても、テストが気づきません。仕様から期待値を決めて、テストを足してください。" +
+          "動きが変わらない壊し方でテストを書けないときは、設定で外さずに、理由を添えて人に相談してください\n" +
           missed.joinToString("\n"),
       )
     }

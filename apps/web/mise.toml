@@ -30,7 +30,14 @@ description = "ミューテーションテスト（製品コードをわざと�
 depends = ["install"]
 run = """
 pnpm exec stryker run && exit
-echo '[Survived] か [NoCoverage] と出た箇所は、+ の行のように壊しても、テストが気づきません。抜けている仕様のテストを足してください。動きが変わらない壊し方なら、要らない条件を消すか、Math.min などで書き直してください（apps/web/CLAUDE.md）' >&2
+echo '[Survived] か [NoCoverage] と出た箇所は、+ の行のように壊しても、テストが気づきません。
+- まず、抜けている仕様のテストを足す。
+- 動きが変わらない壊し方でテストを書けないときは、次のように書き直す。
+  - 要らない条件や二重の処理は消す。
+  - 範囲に収める if (value < min) は、Math.min と Math.max にする。
+  - 並べ替えの a < b ? -1 : 1 は、数なら a - b、人に見せる文字なら localeCompare にする。
+  - 実際には起きないのに、型を合わせるためだけに書いた === undefined の確認は、数なら ?? 0、文字なら [a, b].join("") のように、分岐の要らない形にする。文字の ?? "" は、気づけない壊し方が残る。
+- それでも残るときだけ、設定で外さずに、理由を添えて人に相談する。' >&2
 exit 1
 """
 
@@ -98,7 +105,7 @@ findings=$(
   }
   inspect pnpm exec tsrs
   inspect pnpm exec tsrs -p tsconfig.app.json
-  inspect pnpm exec oxlint --format=unix
+  inspect pnpm exec oxlint --format=agent
   inspect pnpm exec oxfmt --check .
   inspect mise run --quiet duplicates
 )
@@ -115,7 +122,7 @@ hide = true
 depends = ["install"]
 run = """
 format() {
-  pnpm exec oxfmt "$@" && pnpm exec oxlint --format=unix --allow=no-unused-vars "$@"
+  pnpm exec oxfmt "$@" && pnpm exec oxlint --format=agent --allow=no-unused-vars "$@"
 }
 format
 """
