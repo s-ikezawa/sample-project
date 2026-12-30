@@ -33,7 +33,7 @@ class PlaceOrderTest :
       test("同じ番号で内容の違う注文がすでにあれば、受け付けない") {
         val placeOrder = PlaceOrder(orders = repositoryOf { order(quantity = 1) })
 
-        placeOrder(order = order(quantity = 2)) shouldBe PlaceOrderResult.AlreadyPlaced
+        placeOrder(order = order(quantity = 2)) shouldBe PlaceOrderResult.Conflicting
       }
 
       test("同じ内容の再送は、受け付け済みとして成功にする") {

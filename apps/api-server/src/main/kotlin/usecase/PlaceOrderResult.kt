@@ -6,5 +6,5 @@ sealed interface PlaceOrderResult {
   data object Placed : PlaceOrderResult
 
   /** 同じ番号で内容の違う注文がすでにあり、受け付けなかった。 */
-  data object AlreadyPlaced : PlaceOrderResult
+  data object Conflicting : PlaceOrderResult
 }

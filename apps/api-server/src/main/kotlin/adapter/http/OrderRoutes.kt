@@ -35,7 +35,7 @@ private fun place(
   val order = parameters.toOrder() ?: return HttpStatusCode.BadRequest
   return when (placeOrder(order = order)) {
     PlaceOrderResult.Placed -> HttpStatusCode.Created
-    PlaceOrderResult.AlreadyPlaced -> HttpStatusCode.Conflict
+    PlaceOrderResult.Conflicting -> HttpStatusCode.Conflict
   }
 }
 

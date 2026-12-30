@@ -92,7 +92,8 @@ private data class Reference(
   val adapterKind = file.split("/").take(n = 2).joinToString(separator = ".")
 }
 
-private val COMMENT = Regex(pattern = """/\*.*?\*/""", option = RegexOption.DOT_MATCHES_ALL)
+private val COMMENT = Regex(pattern = """(?ms)^\s*/\*.*?\*/""")
+private val DOT = Regex(pattern = """\s*\.\s*""")
 private val PACKAGE = Regex(pattern = """^package .*""", option = RegexOption.MULTILINE)
 private val IMPORT = Regex(pattern = """^import (\S+)""", option = RegexOption.MULTILINE)
 private val LAYER_NAME = Regex(pattern = """(?<![\w.])((?:domain|usecase|adapter)(?:\.\w+)+)""")
@@ -101,7 +102,7 @@ private val LAYER_NAME = Regex(pattern = """(?<![\w.])((?:domain|usecase|adapter
  * ソースから、import と、層のものを完全な名前で直接書いた箇所を集める。
  *
  * `value class` と `const val` はコンパイルすると中の値に置き換わり、ArchUnit からは依存が見えないので、ソースでも確かめる。
- * 文字だけを見るので、変数に層と同じ名前（`domain` など）を付けると誤って止まる。
+ * 文字だけを見るので、変数の名前や文字列が `domain.` のように層の名前で始まると、誤って止まる。
  */
 private fun referencesIn(
   folder: String,
@@ -117,6 +118,7 @@ private fun referencesIn(
         .replace(regex = COMMENT, replacement = "")
         .replace(regex = PACKAGE, replacement = "")
         .replace(oldValue = "`", newValue = "")
+        .replace(regex = DOT, replacement = ".")
       (IMPORT.findAll(input = code) + LAYER_NAME.findAll(input = code))
         .map { Reference(file = file.relativeTo(base = root).path, target = it.groupValues[1]) }
     }.distinct()
