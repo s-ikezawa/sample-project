@@ -56,11 +56,17 @@ run = "ktlint -R ktlint-rules/build/libs/ktlint-rules.jar 'src/**/*.kt' 'ktlint-
 # push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
 [tasks.check]
 description = "すべての検査を実行する（ビルド、テスト、lint、整形）"
+# 検査に要らない配布用のファイルを作らないように、build ではなく Gradle の check を使う。
+# 1つ失敗しても、残りの検査の結果も出す
 run = """
-status=0
-mise run build || status=1
-mise run format-check || status=1
-[ $status -eq 0 ]
+check() {
+  status=0
+  mise run duplicates || status=1
+  ./gradlew --continue check ktlintCheck "$@" || status=1
+  [ $status -eq 0 ] || cat config/how-to-fix-lint.txt >&2
+  return $status
+}
+check
 """
 
 # Claude Code が作業を終えるとき（ルートの hk.pkl）に呼び出す。

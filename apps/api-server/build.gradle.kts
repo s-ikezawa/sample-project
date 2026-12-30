@@ -1,3 +1,4 @@
+import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
 
 plugins {
@@ -45,6 +46,7 @@ tasks.test {
 
 detekt {
   buildUponDefaultConfig = true
+  parallel = true
   config.setFrom("config/detekt/detekt.yml")
 }
 
@@ -56,6 +58,27 @@ tasks.withType<DetektCreateBaselineTask>().configureEach {
 // 型の情報を使わない検査。同じ規則を detektMain と detektTest で検査するので動かさない
 tasks.detekt {
   enabled = false
+}
+
+// コンパイルの結果はキャッシュから使い回すが、サーバー本体のテストと detekt は CI で必ず動かす
+tasks.withType<Test>().configureEach {
+  outputs.cacheIf { false }
+}
+tasks.withType<Detekt>().configureEach {
+  outputs.cacheIf { false }
+}
+
+// 整形の検査をほかの検査と並行して動かす。ktlint は mise が入れるので、mise の check タスクから使う
+val ktlintCheck by tasks.registering(Exec::class) {
+  dependsOn(gradle.includedBuild("ktlint-rules").task(":jar"))
+  commandLine(
+    "ktlint",
+    "-R",
+    "ktlint-rules/build/libs/ktlint-rules.jar",
+    "src/**/*.kt",
+    "ktlint-rules/src/**/*.kt",
+    "**/*.kts",
+  )
 }
 
 tasks.check {
