@@ -44,7 +44,7 @@ class AnnotationOnSeparateLineRule :
     ?.takeIf { it.elementType in DECLARATIONS }
     ?.takeUnless { it.isAnonymous() }
 
-  // companion object は名前がなくても宣言なので、object 式だけを除く
+  /** companion object は名前がなくても宣言なので、object は式だけを名前なしとして扱う。 */
   private fun ASTNode.isAnonymous(): Boolean = when (elementType) {
     ElementType.OBJECT_DECLARATION -> parent?.elementType == ElementType.OBJECT_LITERAL
     else -> children.none { it.elementType == ElementType.IDENTIFIER }

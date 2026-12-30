@@ -1,5 +1,6 @@
 [tools]
 java = "temurin-27.0.1.1+4"
+jscpd = "5.5.0"
 ktlint = "2.0.0"
 
 [tasks.dev]
@@ -8,15 +9,39 @@ run = "./gradlew run"
 
 [tasks.build]
 description = "ビルド、テスト、lint を実行する"
-run = "./gradlew build"
+# 片方に問題があっても、もう片方の結果も出す。渡した引数は最後の行に付くので、関数で受け取る
+run = """
+build() {
+  status=0
+  mise run duplicates || status=1
+  ./gradlew build "$@" || status=1
+  [ $status -eq 0 ] || cat config/how-to-fix-lint.txt >&2
+  return $status
+}
+build
+"""
 
 [tasks.test]
 description = "テストを実行する"
 run = "./gradlew test"
 
 [tasks.lint]
-description = "detekt でコードの問題を検査する"
-run = "./gradlew --continue detektMain detektTest"
+description = "コードの問題（detekt）と重複（jscpd）を検査する"
+run = """
+lint() {
+  status=0
+  mise run duplicates || status=1
+  ./gradlew --continue detektMain detektTest "$@" || status=1
+  [ $status -eq 0 ] || cat config/how-to-fix-lint.txt >&2
+  return $status
+}
+lint
+"""
+
+# テストは似た形になりやすいので対象にしない。設定は .jscpd.json
+[tasks.duplicates]
+description = "コードの重複を jscpd で検査する"
+run = "jscpd src/main ktlint-rules/src/main"
 
 [tasks.format]
 description = "コードを整形する"

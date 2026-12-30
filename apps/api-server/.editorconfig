@@ -9,3 +9,7 @@ ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_e
 ktlint_function_signature_body_expression_wrapping = default
 ktlint_standard_multiline-expression-wrapping = disabled
 ktlint_standard_property-wrapping = disabled
+
+# 設定ファイルには KDoc を付ける場所がないので、理由を書くコメントを許す
+[*.kts]
+ktlint_project_only-kdoc-comment = disabled

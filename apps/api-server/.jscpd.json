@@ -1,0 +1,11 @@
+{
+  "format": ["kotlin"],
+  "minTokens": 50,
+  "minLines": 4,
+  "similarity": 0.8,
+  "mode": "weak",
+  "ignorePattern": ["import [A-Za-z0-9_.*]+"],
+  "reporters": ["console-full"],
+  "exitCode": 1,
+  "failOnEmpty": true
+}
