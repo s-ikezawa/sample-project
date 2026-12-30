@@ -29,10 +29,4 @@ mise install
 
 ## コードの書き方
 
-- 公開のクラス、関数、プロパティには KDoc が必須です。仕様書を生成するために使います。
-- コンストラクターの説明は、クラスの KDoc に書きます。公開のプロパティは `@property`、private のプロパティとただの引数は `@param` です。
-- `@property` か `@param` を1つでも書いたら、型引数も含めてすべて書きます。
-- `src` の中に、KDoc 以外のコメントは書けません。
-- 引数は1つでも名前付きで渡します。Java の関数など、名前を付けられない呼び出しは除きます。
-- 複雑度などの上限は `config/detekt/detekt.yml` にあります。当たったときの直し方は `config/how-to-fix-lint.txt` にあります。
-- 同じようなコードが2か所以上にあると、コミットが止まります。
+[CLAUDE.md](CLAUDE.md) にまとめています。検査の上限は [config/detekt/detekt.yml](config/detekt/detekt.yml) にあります。
