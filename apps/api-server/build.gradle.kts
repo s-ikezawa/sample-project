@@ -17,10 +17,8 @@ dependencies {
   implementation("io.ktor:ktor-server-cio")
   runtimeOnly("ch.qos.logback:logback-classic:1.6.10")
 
-  testImplementation(kotlin("test"))
-  testImplementation(platform("org.junit:junit-bom:6.1.3"))
-  testRuntimeOnly("org.junit.jupiter:junit-jupiter")
-  testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+  testImplementation("io.kotest:kotest-assertions-core:6.3.0")
+  testImplementation("io.kotest:kotest-runner-junit6:6.3.0")
   testImplementation("io.ktor:ktor-server-test-host")
 }
 
@@ -45,9 +43,8 @@ application {
 }
 
 tasks.test {
+  // Kotest を動かす土台として使う。厳しさの設定は src/test/kotlin/io/kotest/provided/ProjectConfig.kt にある
   useJUnitPlatform()
-  // 値を返す @Test など、JUnit が警告だけ出して動かさないテストを失敗にする
-  systemProperty("junit.platform.discovery.issue.severity.critical", "warning")
   // 既定では例外の名前しか出ず、失敗の理由が分からない
   testLogging.exceptionFormat = TestExceptionFormat.FULL
 }
@@ -72,7 +69,7 @@ tasks.detekt {
 tasks.withType<Test>().configureEach {
   outputs.cacheIf { false }
 
-  // @Ignore や assumeTrue で飛ばしたテストを、成功として扱わない
+  // xtest などで飛ばしたテストを、成功として扱わない
   val results = reports.junitXml.outputLocation
   doLast {
     val skipped = results
