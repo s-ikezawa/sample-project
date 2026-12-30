@@ -1,4 +1,5 @@
 [tools]
+jscpd = "5.5.0"
 node = "26.15.1"
 pnpm = "12.31.0"
 
@@ -15,25 +16,93 @@ run = "pnpm exec vite build"
 [tasks.typecheck]
 description = "型を検査する"
 depends = ["install"]
-run = ["pnpm exec tsrs", "pnpm exec tsrs -p tsconfig.vite.json"]
+run = ["pnpm exec tsrs", "pnpm exec tsrs -p tsconfig.node.json"]
+
+[tasks.lint]
+description = "コードの問題（Oxlint）と重複（jscpd）を検査する"
+depends = ["install"]
+# 片方に問題があっても、もう片方の結果も出す。渡した引数は最後の行に付くので、関数で受け取る
+run = """
+lint() {
+  status=0
+  mise run duplicates || status=1
+  pnpm exec oxlint "$@" || status=1
+  [ $status -eq 0 ] || cat config/how-to-fix-lint.txt >&2
+  return $status
+}
+lint
+"""
+
+# テストは似た形になりやすいので対象にしない。設定は .jscpd.json
+[tasks.duplicates]
+description = "コードの重複を jscpd で検査する"
+run = "jscpd src"
+
+[tasks.format]
+description = "コードを整形する"
+depends = ["install"]
+run = "pnpm exec oxfmt ."
+
+[tasks.format-check]
+description = "整形されているかを検査する（書き換えない）"
+depends = ["install"]
+run = "pnpm exec oxfmt --check ."
 
 # push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
 [tasks.check]
-description = "すべての検査を実行する（型、ビルド）"
+description = "すべての検査を実行する（型、lint、整形、ビルド）"
 depends = ["install"]
-# 1つ失敗しても、残りの検査の結果も出す。渡した引数は最後の行に付くので、関数で受け取る
+# 1つ失敗しても、残りの検査の結果も出す
 run = """
 check() {
   status=0
   pnpm exec tsrs || status=1
-  pnpm exec tsrs -p tsconfig.vite.json || status=1
+  pnpm exec tsrs -p tsconfig.node.json || status=1
+  node lint-rules.test.ts || status=1
+  mise run lint || status=1
+  pnpm exec oxfmt --check . || status=1
   pnpm exec vite build || status=1
   return $status
 }
 check
 """
 
+# Claude Code が作業を終えるとき（ルートの hk.pkl）に呼び出す。
+# hk が Claude に返す文は長いと切れるので、案内を先に出し、続けて指摘だけを出す
+[tasks.check-for-agent]
+hide = true
+depends = ["install"]
+run = '''
+findings=$(
+  inspect() {
+    output=$("$@" 2>&1) && return
+    printf '%s\n' "${output:-失敗しましたが、出力がありません: $*}"
+  }
+  inspect pnpm exec tsrs
+  inspect pnpm exec tsrs -p tsconfig.node.json
+  inspect pnpm exec oxlint --format=unix
+  inspect pnpm exec oxfmt --check .
+  inspect mise run --quiet duplicates
+)
+[ -z "$findings" ] && exit 0
+echo "全件は mise run //apps/web:check、直し方は apps/web/config/how-to-fix-lint.txt を見る"
+printf '%s\n' "$findings"
+exit 1
+'''
+
+# Claude Code が編集した直後（ルートの .claude/hooks）に、対象のファイルを渡して呼び出す。
+# 書いている途中では、まだ使っていない変数や import があるので、その指摘だけは出さない
+[tasks.format-files]
+hide = true
+depends = ["install"]
+run = """
+format() {
+  pnpm exec oxfmt "$@" && pnpm exec oxlint --format=unix --allow=no-unused-vars "$@"
+}
+format
+"""
+
 # ほかのタスクの前に動く。package.json と pnpm-lock.yaml が食い違うときは、書き換えずに失敗する
 [tasks.install]
 hide = true
-run = "pnpm install --frozen-lockfile"
+run = "pnpm install --frozen-lockfile --loglevel=error"

@@ -21,7 +21,7 @@ files() {
 # 見つからないとき（終了コード 1）だけを合格にする。検索そのものの失敗は、合格にしない
 search() {
   code=0
-  git -c core.quotePath=false -c submodule.recurse=false grep --untracked -n "$@" -- 'apps/*.kt' || code=$?
+  git -c core.quotePath=false -c submodule.recurse=false grep --untracked -n "$@" -- 'apps/*.kt' 'apps/*.ts' 'apps/*.tsx' || code=$?
   [ "${code}" -le 1 ] || return "${code}"
 }
 
@@ -52,6 +52,15 @@ report 'Kotlin のフォルダ名は英小文字と数字、ファイル名は�
 found=$(printf '%s\n' "$kotlin" | grep -E '/src/main/kotlin/(.*/)?((test|spec)s?/|[^/]*Tests?\.kt$)' || true)
 report 'src/main では、test・tests・spec・specs というフォルダ名と、Test・Tests で終わるファイル名は使えません。検査が一部外れます' "$found"
 
+typescript=$(files --cached --others --exclude-standard -- 'apps/*/src/*.ts' 'apps/*/src/*.tsx')
+found=$(printf '%s\n' "$typescript" |
+  grep -vE '^(apps/[^/]+/src/([a-z][a-z0-9-]*/)*[A-Za-z][A-Za-z0-9-]*(\.test|\.d)?\.tsx?)?$' || true)
+report 'TypeScript のフォルダ名は英小文字で始め、英小文字と数字とハイフンだけに、ファイル名は英数字とハイフンだけにしてください。検査のツールが読み飛ばすことがあります' "$found"
+
+# a.ts と a.tsx のように並ぶと、型の検査は片方だけを読む
+found=$(printf '%s\n' "$typescript" | sed -E 's/(\.d)?\.tsx?$//' | sort | uniq -d)
+report '拡張子だけが違う同じ名前のファイルは置けません。型の検査が片方を読み飛ばします' "$found"
+
 # UTF-8 の仕様で正しいバイトの並び。1〜2バイト、3バイト、4バイトの文字の順
 utf8='[\x00-\x7f]|[\xc2-\xdf][\x80-\xbf]'
 utf8="$utf8"'|\xe0[\xa0-\xbf][\x80-\xbf]|[\xe1-\xec\xee\xef][\x80-\xbf]{2}|\xed[\x80-\x9f][\x80-\xbf]'
@@ -60,6 +69,9 @@ found=$(search -lvP "^($utf8)*+\$")
 report 'UTF-8 として読めません。検査のツールが読み飛ばします' "$found"
 
 found=$(search -wE 'Suppress|SuppressWarnings')
+report '検査を黙らせる書き方は使えません。抑制せずにコードを直してください' "$found"
+
+found=$(search -iE '(oxlint|eslint)-(disable|enable)|(oxfmt|prettier)-ignore')
 report '検査を黙らせる書き方は使えません。抑制せずにコードを直してください' "$found"
 
 found=$(search -iE 'jscpd:ignore')

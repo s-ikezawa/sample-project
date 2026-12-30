@@ -24,6 +24,13 @@ hooks {
         glob = List("src/main/**/*.kt", "ktlint-rules/src/main/**/*.kt")
         check = "mise run duplicates"
       }
+
+      // 速いので、変えていないファイルも含めて検査する
+      ["web-lint"] {
+        dir = "apps/web"
+        glob = List("**/*.ts", "**/*.tsx", "**/*.json", "**/*.html")
+        check = "status=0; mise run format-check || status=1; mise run lint || status=1; exit $status"
+      }
     }
   }
 
@@ -85,6 +92,15 @@ hooks {
         // hk agent stop-hook は、影響を宣言したコマンドだけを動かす。書き込む先は Git の管理外の build などだけ
         check = new CommandSpec {
           command = "mise run --quiet //apps/api-server:check-for-agent"
+          effect = "read"
+        }
+      }
+
+      ["web-check-for-agent"] {
+        glob = List("apps/web/**/*.ts", "apps/web/**/*.tsx", "apps/web/**/*.json", "apps/web/**/*.html", "apps/web/mise.toml")
+        // 書き込む先は Git の管理外の node_modules だけ
+        check = new CommandSpec {
+          command = "mise run --quiet //apps/web:check-for-agent"
           effect = "read"
         }
       }

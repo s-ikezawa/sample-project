@@ -5,7 +5,7 @@
 
 *.md
 .claude/hooks/check-on-stop.sh
-.claude/hooks/format-kotlin.sh
+.claude/hooks/format-on-edit.sh
 .claude/settings.json
 .github/workflows/betterleaks.yml
 .github/workflows/check.yml
@@ -39,7 +39,13 @@ apps/api-server/mise.toml
 apps/api-server/settings.gradle.kts
 
 apps/web/.gitignore
+apps/web/.jscpd.json
+apps/web/.oxfmtrc.json
+apps/web/.oxlintrc.json
+apps/web/config/how-to-fix-lint.txt
 apps/web/index.html
+apps/web/lint-rules.test.ts
+apps/web/lint-rules.ts
 apps/web/mise.toml
 apps/web/package.json
 apps/web/pnpm-lock.yaml
@@ -47,5 +53,5 @@ apps/web/pnpm-workspace.yaml
 apps/web/src/**/*.ts
 apps/web/src/**/*.tsx
 apps/web/tsconfig.json
-apps/web/tsconfig.vite.json
+apps/web/tsconfig.node.json
 apps/web/vite.config.ts

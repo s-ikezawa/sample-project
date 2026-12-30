@@ -1,0 +1,134 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "jsx-a11y", "import", "promise"],
+  "jsPlugins": ["./lint-rules.ts"],
+  "options": {
+    // 型の情報は tsrs から取る
+    "typeAware": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "categories": { "correctness": "error", "suspicious": "error", "pedantic": "error", "perf": "error" },
+  "rules": {
+    "local/comments": "error",
+    "local/exports": "error",
+
+    // 型の抜け道
+    "typescript/ban-ts-comment": ["error", { "ts-expect-error": true }],
+    "typescript/explicit-function-return-type": ["error", { "allowExpressions": true }],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unnecessary-condition": "error",
+    // 引数や props の書き換えを防ぐ。allow は、React やブラウザーが書き換えられる形で定義している型
+    "typescript/prefer-readonly-parameter-types": [
+      "error",
+      {
+        "ignoreInferredTypes": true,
+        "treatMethodsAsReadonly": true,
+        "allow": [
+          {
+            "from": "package",
+            "package": "react",
+            "name": [
+              "ChangeEvent",
+              "ClipboardEvent",
+              "DragEvent",
+              "FocusEvent",
+              "InputEvent",
+              "KeyboardEvent",
+              "MouseEvent",
+              "PointerEvent",
+              "ReactElement",
+              "ReactNode",
+              "Ref",
+              "RefObject",
+              "SubmitEvent"
+            ]
+          },
+          {
+            "from": "lib",
+            "name": [
+              "AbortSignal",
+              "Error",
+              "File",
+              "FormData",
+              "HTMLElement",
+              "HTMLFormElement",
+              "HTMLInputElement",
+              "URL"
+            ]
+          }
+        ]
+      }
+    ],
+
+    // 失敗や書きかけを隠す書き方
+    "eslint/no-console": "error",
+    "eslint/no-empty": "error",
+    "eslint/no-empty-function": "error",
+    "eslint/no-warning-comments": "error",
+
+    // 読みやすさ。上限は api-server の detekt に合わせる
+    "eslint/complexity": ["error", 10],
+    "eslint/curly": "error",
+    "eslint/max-depth": ["error", 3],
+    "eslint/max-lines": ["error", 300],
+    "eslint/max-lines-per-function": ["error", 60],
+    "eslint/max-params": ["error", 3],
+    "eslint/no-nested-ternary": "error",
+    "eslint/no-param-reassign": "error",
+    "typescript/consistent-type-definitions": ["error", "type"],
+
+    // 依存の追いにくさ
+    "import/no-cycle": "error",
+    "import/no-default-export": "error",
+
+    // React と画面。入力欄は、正しく label を付けても止まるので対象にしない
+    "jsx-a11y/control-has-associated-label": ["error", { "ignoreElements": ["input", "select", "textarea"] }],
+    "react/button-has-type": "error",
+    "react/forbid-dom-props": ["error", { "forbid": ["style"] }],
+    "react/no-danger": "error",
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "paths": [
+          { "name": "react", "importNames": ["default"], "message": "使うものだけを、名前を付けて import する" },
+          {
+            "name": "react",
+            "importNames": ["useEffect", "useLayoutEffect", "useInsertionEffect"],
+            "message": "値の計算は描画中に、操作への反応はイベントの関数で行う。外部との同期に必要なら、人に相談する"
+          },
+          {
+            "name": "react",
+            "importNames": ["memo", "useCallback", "useMemo"],
+            "message": "手動の最適化はしない。遅いことを測って確かめたら、人に相談する"
+          },
+          { "name": "react", "importNames": ["forwardRef"], "message": "ref は普通の props として受け取る" }
+        ]
+      }
+    ],
+
+    // import React を書かなくてよい設定（tsconfig.json の jsx）なので要らない
+    "react/react-in-jsx-scope": "off",
+    // getElementById と動きが変わらない
+    "unicorn/prefer-query-selector": "off",
+    // 主な直し方は useMemo だが、手動の最適化は禁止している
+    "react/jsx-no-constructed-context-values": "off",
+    // すべての場合を書いた switch まで止まる。return の漏れは、型の検査（noImplicitReturns）が見つける
+    "typescript/consistent-return": "off",
+    // 前の結果を使って次を呼ぶ、正しい処理まで止まる
+    "eslint/no-await-in-loop": "off"
+  },
+  "overrides": [
+    {
+      // 設定なので、理由をコメントに書く。Vite と Oxlint は default export を読む
+      "files": ["vite.config.ts", "lint-rules.ts"],
+      "rules": { "import/no-default-export": "off", "local/comments": "off" }
+    },
+    {
+      // Oxlint の型は、書き換えられる形で定義されている
+      "files": ["lint-rules.ts"],
+      "rules": { "typescript/prefer-readonly-parameter-types": "off" }
+    }
+  ]
+}
