@@ -1,0 +1,6 @@
+[tools]
+betterleaks = "2.0.3"
+hk = "2.19.0"
+
+[hooks]
+postinstall = "hk install --mise"
