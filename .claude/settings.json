@@ -32,9 +32,10 @@
       "Edit(/apps/web/mise.toml)",
       "Edit(/apps/web/package.json)",
       "Edit(/apps/web/pnpm-workspace.yaml)",
+      "Edit(/apps/web/tsconfig.app.json)",
       "Edit(/apps/web/tsconfig.json)",
-      "Edit(/apps/web/tsconfig.node.json)",
-      "Edit(/apps/web/vite.config.ts)"
+      "Edit(/apps/web/vite.config.ts)",
+      "Edit(/apps/web/vitest.setup.ts)"
     ]
   },
   "hooks": {

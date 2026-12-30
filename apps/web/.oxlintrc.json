@@ -55,9 +55,12 @@
               "HTMLElement",
               "HTMLFormElement",
               "HTMLInputElement",
+              "RequestInit",
               "URL"
             ]
-          }
+          },
+          { "from": "package", "package": "@vitest/browser", "name": ["Locator"] },
+          { "from": "package", "package": "vitest-browser-react", "name": ["RenderResult"] }
         ]
       }
     ],
@@ -126,8 +129,58 @@
       "rules": { "import/no-default-export": "off", "local/comments": "off" }
     },
     {
-      // Oxlint の型は、書き換えられる形で定義されている
-      "files": ["lint-rules.ts"],
+      "files": ["vitest.setup.ts"],
+      // 設定なので、理由をコメントに書く。React の警告を受け取るために console.error を差し替える
+      "rules": { "local/comments": "off", "eslint/no-console": "off" }
+    },
+    {
+      "files": ["src/**/*.test.ts", "src/**/*.test.tsx"],
+      "plugins": ["vitest"],
+      "rules": {
+        // 自分のコードを偽物に替えると、つながりの間違いに気づけない。外とのやり取りは引数や props で受け取り、テストで替える
+        "vitest/no-restricted-vi-methods": [
+          "error",
+          {
+            "mock": "偽物に替えたいものは、引数や props で渡す",
+            "doMock": "偽物に替えたいものは、引数や props で渡す",
+            "spyOn": "呼ばれ方ではなく、結果を確かめる"
+          }
+        ],
+        // 間違った値でも通る確かめ方と、実装の出力をそのまま期待値にする確かめ方
+        "vitest/no-restricted-matchers": [
+          "error",
+          {
+            "toBeDefined": "期待する値そのものを確かめる",
+            "toBeTruthy": "期待する値そのものを確かめる",
+            "toBeFalsy": "期待する値そのものを確かめる",
+            "not.toBeNull": "期待する値そのものを確かめる",
+            "not.toBeUndefined": "期待する値そのものを確かめる",
+            "toMatchSnapshot": "期待値は、仕様から決めて書く",
+            "toMatchInlineSnapshot": "期待値は、仕様から決めて書く",
+            "toMatchAriaSnapshot": "期待値は、仕様から決めて書く",
+            "toMatchAriaInlineSnapshot": "期待値は、仕様から決めて書く"
+          }
+        ],
+        // 通信の偽物が、URL で応答を変えることまで止まる。条件付きの検証は no-conditional-expect が止める
+        "vitest/no-conditional-in-test": "off",
+        "vitest/no-identical-title": "error",
+        "vitest/prefer-strict-equal": "error",
+        // 決めた時間だけ待つテストは、遅い環境で失敗する
+        "eslint/no-restricted-globals": [
+          "error",
+          { "name": "setTimeout", "message": "expect.element や expect.poll で、期待する状態になるまで待つ" }
+        ],
+        "eslint/no-restricted-properties": [
+          "error",
+          { "property": "setTimeout", "message": "expect.element や expect.poll で、期待する状態になるまで待つ" }
+        ],
+        // describe の中にテストを並べると、すぐに超える
+        "eslint/max-lines-per-function": "off"
+      }
+    },
+    {
+      // Oxlint と Vitest の型は、書き換えられる形で定義されている
+      "files": ["lint-rules.ts", "vite.config.ts"],
       "rules": { "typescript/prefer-readonly-parameter-types": "off" }
     }
   ]

@@ -13,8 +13,9 @@
     "allowImportingTsExtensions": true,
     "verbatimModuleSyntax": true,
     "erasableSyntaxOnly": true,
-    // true にすると、src に書いた .d.ts の間違いも見逃す
-    "skipLibCheck": false,
+    // Vite と Vitest の型定義は、@types/node がないとエラーになる。依存を増やさないために検査を省く。
+    // src に書いた .d.ts の間違いも見逃すので、製品のコードは tsconfig.app.json でも検査する
+    "skipLibCheck": true,
 
     "strict": true,
     "exactOptionalPropertyTypes": true,
@@ -26,5 +27,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true
   },
-  "include": ["src"]
+  // Oxlint はこのファイルの設定で型を調べるので、すべてのファイルを入れる
+  "include": ["*.ts", "src"]
 }
