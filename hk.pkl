@@ -26,4 +26,57 @@ hooks {
       }
     }
   }
+
+  // すべての検査に通ったものだけを push する。CI（.github/workflows/check.yml）でも同じ検査をする
+  ["pre-push"] {
+    stash = "git"
+    steps {
+      // 下の検査は今チェックアウトしている内容を見るので、それと違うブランチやタグの push を止める
+      ["pushed-is-checked-out"] {
+        stdin = "{{hook_stdin}}"
+        check = """
+          head=$(git rev-parse HEAD)
+          while read -r ref sha _; do
+            # 削除のときは sha がすべて 0 になる
+            case "$sha" in *[!0]*) ;; *) continue ;; esac
+            [ "$(git rev-parse "$sha^{commit}")" = "$head" ] && continue
+            echo "$ref は、今チェックアウトしている内容と違うので検査できません。チェックアウトしてから push してください" >&2
+            exit 1
+          done
+          """
+      }
+
+      // 途中のコミットで消した機密情報も見つけるため、履歴全体を検査する。
+      // hk がよけた未コミットの変更も対象になるので、そこに機密情報があるときも止まる
+      ["betterleaks-history"] {
+        check = "betterleaks git . --include=merges --redact --no-banner"
+      }
+
+      ["apps-check"] {
+        check = "mise run '//...:check'"
+      }
+    }
+  }
+
+  // Claude Code が作業を終えるときに動く（.claude/hooks/check-on-stop.sh）。
+  // 未コミットの変更だけが対象で、コミット済みの違反、ファイルの削除、テストの失敗は pre-push で止める
+  ["check"] {
+    steps {
+      ["api-server-check-for-agent"] {
+        glob = List(
+          "apps/api-server/**/*.kt",
+          "apps/api-server/**/*.kts",
+          "apps/api-server/**/.editorconfig",
+          "apps/api-server/.jscpd.json",
+          "apps/api-server/config/**",
+          "apps/api-server/mise.toml"
+        )
+        // hk agent stop-hook は、影響を宣言したコマンドだけを動かす。書き込む先は Git の管理外の build などだけ
+        check = new CommandSpec {
+          command = "mise run --quiet //apps/api-server:check-for-agent"
+          effect = "read"
+        }
+      }
+    }
+  }
 }

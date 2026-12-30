@@ -1,0 +1,80 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# 同じ PR に続けて push したら、古いほうを止める。main はキャッシュを保存するので止めない
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # push の前（hk.pkl の pre-push）と同じ検査
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - parallel:
+          - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+            with:
+              install_args: --monorepo
+          # Gradle 本体とライブラリ。版が変わったときだけ取り直す
+          - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+            with:
+              path: |
+                ~/.gradle/wrapper
+                ~/.gradle/caches/*
+                !~/.gradle/caches/build-cache-1
+              key: gradle-${{ runner.os }}-${{ hashFiles('apps/**/gradle-wrapper.properties', 'apps/**/*.gradle.kts') }}
+              restore-keys: gradle-${{ runner.os }}-
+          # コンパイルの結果とビルドの準備の結果。小さいので、コミットごとに保存する。
+          # 準備の結果には環境変数などが入りうる。fork の PR からも読めるので、このジョブには secrets を渡さない
+          - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+            with:
+              path: |
+                ~/.gradle/caches/build-cache-1
+                apps/*/.gradle/configuration-cache
+              key: gradle-build-${{ runner.os }}-${{ github.sha }}
+              restore-keys: gradle-build-${{ runner.os }}-
+      # 毎回起動し直すので、長く動かすための最適化を省いて起動を優先する
+      - run: |
+          mkdir -p ~/.gradle # キャッシュがないと、まだ存在しない
+          {
+            echo 'org.gradle.jvmargs=-Xmx1g -XX:TieredStopAtLevel=1'
+            echo 'kotlin.compiler.execution.strategy=in-process'
+          } >> ~/.gradle/gradle.properties
+      - run: mise run '//...:check'
+
+  # 検査を弱める変更を見落とさないように、検査の設定が変わった PR に警告を出す（失敗にはしない）
+  guarded-files:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # PR の分岐元と比べるため
+          persist-credentials: false
+      - env:
+          BASE: origin/${{ github.base_ref }}
+        # 対象は .claude/settings.json の ask の一覧。PR が一覧を減らしても効くように、マージ先の一覧を使う
+        run: |
+          git show "$BASE:.claude/settings.json" |
+            jq -r '.permissions.ask[] | capture("^Edit\\(/(?<path>.+)\\)$") | ":(glob)" + .path' > "$RUNNER_TEMP/guarded"
+          test -s "$RUNNER_TEMP/guarded"
+          mapfile -t guarded < "$RUNNER_TEMP/guarded"
+          git -c core.quotePath=false diff --name-only --no-renames "$BASE...HEAD" -- "${guarded[@]}" > "$RUNNER_TEMP/changed"
+          while IFS= read -r file; do
+            echo "::warning file=$file::検査の設定が変わっています。検査を弱めていないか確認してください"
+          done < "$RUNNER_TEMP/changed"
+          if [ -s "$RUNNER_TEMP/changed" ]; then
+            { echo '## 検査の設定が変わっています'; echo; sed 's/^/- /' "$RUNNER_TEMP/changed"; } >> "$GITHUB_STEP_SUMMARY"
+          fi
