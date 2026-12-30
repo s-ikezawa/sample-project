@@ -16,9 +16,10 @@ mise install
 | 操作 | このフォルダから | リポジトリのルートから |
 |---|---|---|
 | 起動 | `mise run dev` | `mise run //apps/api-server:dev` |
-| ビルド、テスト、lint | `mise run build` | `mise run //apps/api-server:build` |
+| ビルド、テスト、ミューテーションテスト、lint | `mise run build` | `mise run //apps/api-server:build` |
 | すべての検査（整形も含む） | `mise run check` | `mise run //apps/api-server:check` |
 | テストだけ | `mise run test` | `mise run //apps/api-server:test` |
+| ミューテーションテスト | `mise run mutation` | `mise run //apps/api-server:mutation` |
 | lint | `mise run lint` | `mise run //apps/api-server:lint` |
 | 重複の検査だけ | `mise run duplicates` | `mise run //apps/api-server:duplicates` |
 | 整形 | `mise run format` | `mise run //apps/api-server:format` |

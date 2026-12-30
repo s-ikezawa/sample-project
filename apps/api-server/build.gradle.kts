@@ -108,7 +108,73 @@ val ktlintCheck by tasks.registering(Exec::class) {
   argumentProviders.add { (sources + scripts).map { it.path } }
 }
 
+// テストと同じ依存としてまとめて解決する。別々に解決すると、ライブラリーの版が食い違ってテストが落ちる
+val pitest = configurations.create("pitest") {
+  extendsFrom(configurations.testRuntimeClasspath.get())
+  attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
+}
+
+dependencies {
+  pitest("org.pitest:pitest-command-line:1.31.1")
+  pitest("io.kotest:kotest-extensions-pitest:6.3.0")
+}
+
+// ミューテーションテスト。製品コードをわざと壊し、テストが気づかなければ失敗にする
+val mutationTest = tasks.register<JavaExec>("mutationTest") {
+  val sources = layout.projectDirectory.dir("src/main/kotlin").asFile
+  val report = layout.buildDirectory.dir("reports/mutation")
+  inputs.dir(sources)
+  outputs.dir(report)
+
+  javaLauncher = javaToolchains.launcherFor(java.toolchain)
+  classpath = sourceSets.test.get().output + sourceSets.main.get().output + pitest
+  mainClass = "org.pitest.mutationtest.commandline.MutationCoverageReport"
+  args(
+    "--reportDir=${report.get().asFile}",
+    "--sourceDirs=$sources",
+    "--mutableCodePaths=${layout.buildDirectory.dir("classes/kotlin/main").get().asFile}",
+    "--targetClasses=domain.*,usecase.*,adapter.*",
+    // suspend のラムダは、コンパイラーが作る処理まで壊されて、テストでは気づけない
+    "--excludedMethods=invokeSuspend",
+    "--targetTests=*Test",
+    "--excludedTestClasses=architecture.*,io.kotest.*",
+    "--threads=4",
+    "--outputFormats=XML,HTML",
+    "--timestampedReports=false",
+  )
+
+  doLast {
+    // コンパイラーが作る読み出し口。value class の value などは、使っても呼ばれない
+    val plainProperty = Regex("""\bval \w+: [^=]*$""")
+    val mutations = javax.xml.parsers.DocumentBuilderFactory
+      .newInstance()
+      .newDocumentBuilder()
+      .parse(report.get().file("mutations.xml").asFile)
+      .getElementsByTagName("mutation")
+    val missed = (0 until mutations.length)
+      .map { mutations.item(it) as org.w3c.dom.Element }
+      .filter { it.getAttribute("detected") == "false" }
+      .mapNotNull { mutation ->
+        fun text(
+          tag: String,
+        ) = mutation.getElementsByTagName(tag).item(0).textContent
+        val folder = text("mutatedClass").substringBeforeLast(".").replace(".", "/")
+        val file = sources.resolve("$folder/${text("sourceFile")}")
+        val line = text("lineNumber").toInt()
+        val generated = text("mutatedMethod").startsWith("get") && plainProperty in file.readLines()[line - 1]
+        "$file:$line:1 ${text("mutatedMethod")}: ${text("description")}".takeUnless { generated }
+      }
+    if (missed.isNotEmpty()) {
+      throw GradleException(
+        "次のように壊しても、テストが気づきません。仕様から期待値を決めて、テストを足してください\n" +
+          missed.joinToString("\n"),
+      )
+    }
+  }
+}
+
 tasks.check {
+  dependsOn(mutationTest)
   dependsOn(tasks.detektMain, tasks.detektTest)
   dependsOn(gradle.includedBuild("ktlint-rules").task(":check"))
 }
