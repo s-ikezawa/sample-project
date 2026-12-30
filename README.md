@@ -6,7 +6,15 @@
 
 ```sh
 mise trust
-mise install
+mise install --monorepo
 ```
 
-`mise install` で Git フックも登録されます。コミットのたびに、ステージした差分に機密情報がないかを [betterleaks](https://github.com/betterleaks/betterleaks) が検査します。
+`mise install --monorepo` で、各アプリのツールが入り、Git フックも登録されます。コミットのたびに、ステージした差分に機密情報がないかを [betterleaks](https://github.com/betterleaks/betterleaks) が検査します。
+
+## アプリ
+
+各アプリは、それぞれのフォルダの中だけで動きます。使い方は各アプリの README を見てください。
+
+- [`apps/api-server`](apps/api-server/README.md): API サーバー（Kotlin / Ktor）
+
+タスクは、ルートからも `mise run //apps/<アプリ名>:<タスク名>` で実行できます。

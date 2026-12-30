@@ -1,3 +1,10 @@
+min_version = "2026.10.0"
+
+monorepo_root = true
+
+[monorepo]
+config_roots = ["apps/*"]
+
 [tools]
 betterleaks = "2.0.3"
 hk = "2.19.0"

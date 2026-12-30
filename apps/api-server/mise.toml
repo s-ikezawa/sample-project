@@ -1,0 +1,14 @@
+[tools]
+java = "temurin-27.0.1.1+4"
+
+[tasks.dev]
+description = "API サーバーを起動する"
+run = "./gradlew run"
+
+[tasks.build]
+description = "ビルドとテストを実行する"
+run = "./gradlew build"
+
+[tasks.test]
+description = "テストを実行する"
+run = "./gradlew test"
