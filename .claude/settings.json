@@ -20,7 +20,8 @@
       "Edit(/apps/api-server/settings.gradle.kts)",
       "Edit(/apps/api-server/mise.toml)",
       "Edit(/apps/api-server/config/**)",
-      "Edit(/apps/api-server/ktlint-rules/**)"
+      "Edit(/apps/api-server/ktlint-rules/**)",
+      "Edit(/apps/api-server/src/test/kotlin/io/kotest/**)"
     ]
   },
   "hooks": {

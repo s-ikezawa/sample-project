@@ -1,18 +1,22 @@
+import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.shouldBe
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpStatusCode
-import io.ktor.server.testing.testApplication
-import kotlin.test.Test
-import kotlin.test.assertEquals
+import io.ktor.server.testing.runTestApplication
 
-class MainTest {
-  @Test
-  fun `health は 200 と OK を返す`() = testApplication {
-    application { module() }
+class MainTest :
+  FunSpec({
+    context("GET /health") {
+      test("サーバーが起動していれば、200 と OK を返す") {
+        runTestApplication {
+          application { module() }
 
-    val response = client.get(urlString = "/health")
+          val response = client.get(urlString = "/health")
 
-    assertEquals(expected = HttpStatusCode.OK, actual = response.status)
-    assertEquals(expected = "OK", actual = response.bodyAsText())
-  }
-}
+          response.status shouldBe HttpStatusCode.OK
+          response.bodyAsText() shouldBe "OK"
+        }
+      }
+    }
+  })

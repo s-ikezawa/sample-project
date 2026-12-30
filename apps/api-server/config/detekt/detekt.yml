@@ -26,6 +26,12 @@ complexity:
   NamedArguments:
     active: true
     allowedArguments: 0
+    # テスト名は仕様の文としてそのまま読めるようにする
+    ignoreMethods:
+      - 'io.kotest.core.spec.style.scopes.FunSpecRootScope.test'
+      - 'io.kotest.core.spec.style.scopes.FunSpecRootScope.context'
+      - 'io.kotest.core.spec.style.scopes.FunSpecContainerScope.test'
+      - 'io.kotest.core.spec.style.scopes.FunSpecContainerScope.context'
   NestedBlockDepth:
     allowedDepth: 3
   TooManyFunctions:
@@ -70,6 +76,37 @@ style:
         value: 'java.lang.SuppressWarnings'
       - reason: 'copy() で private コンストラクターの検証を回避できてしまう'
         value: 'kotlin.ExposedCopyVisibility'
+      - reason: 'Kotest では動かず、書いても無視される。FunSpec の test で書く'
+        value: 'org.junit.jupiter.api.Test'
+      # Kotest の設定では失敗にならず、テストが黙って動かなくなるもの
+      - reason: 'テストを飛ばさない'
+        value: 'io.kotest.core.annotation.Ignored'
+      - reason: 'テストを飛ばさない'
+        value: 'io.kotest.core.annotation.DoNotDiscover'
+      - reason: 'テストを飛ばさない'
+        value: 'io.kotest.core.annotation.EnabledIf'
+      - reason: 'テストを飛ばさない'
+        value: 'io.kotest.core.annotation.DisabledIf'
+      - reason: 'テストを飛ばさない'
+        value: 'io.kotest.core.annotation.RequiresPlatform'
+      - reason: 'テストを飛ばさない'
+        value: 'io.kotest.core.annotation.RequiresTag'
+  ForbiddenImport:
+    active: true
+    excludes: ['**/io/kotest/provided/ProjectConfig.kt']
+    forbiddenImports:
+      - reason: 'テストは FunSpec だけで書く'
+        value: 'io.kotest.core.spec.style.*'
+      - reason: 'テストの設定は ProjectConfig だけに書く'
+        value: 'io.kotest.core.config.*'
+      - reason: '何も確かめないテストを許さない'
+        value: 'io.kotest.core.test.AssertionMode'
+      - reason: 'テストは Kotest で書く'
+        value: 'org.junit.*'
+      - reason: 'テストは Kotest で書く'
+        value: 'kotlin.test.*'
+    allowedImports:
+      - 'io.kotest.core.spec.style.FunSpec'
   # 既定の一覧は置き換わる
   ForbiddenMethodCall:
     active: true
@@ -80,6 +117,8 @@ style:
         value: 'kotlin.io.print'
       - reason: 'ロガーを使う'
         value: 'kotlin.io.println'
+      - reason: '中で確かめても、Kotest が「何も確かめていない」と数える。runTestApplication を使う'
+        value: 'io.ktor.server.testing.testApplication'
   # ForbiddenAnnotation 自体を黙らせる書き方を塞ぐ
   ForbiddenSuppress:
     active: true
