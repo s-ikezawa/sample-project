@@ -1,0 +1,38 @@
+# 置いてよいファイルの一覧（checks/files.sh が読む）。ここにないファイルがあると検査が失敗する。
+# ツールは、フォルダに足されたファイルを設定として自動で読むことがあり、それで検査を外せるため。
+# 書き方は Git の glob で、* はフォルダをまたがず、** はまたぐ。検査を弱められるファイルは、名前を1つずつ書く。
+
+*.md
+.claude/hooks/check-on-stop.sh
+.claude/hooks/format-kotlin.sh
+.claude/settings.json
+.github/workflows/betterleaks.yml
+.github/workflows/check.yml
+.gitignore
+checks/allowed-files.txt
+checks/files.sh
+hk.pkl
+mise.toml
+
+apps/*/*.md
+apps/*/src/main/kotlin/**/*.kt
+apps/*/src/test/kotlin/**/*.kt
+
+apps/api-server/.editorconfig
+apps/api-server/.gitignore
+apps/api-server/.jscpd.json
+apps/api-server/build.gradle.kts
+apps/api-server/config/detekt/detekt.yml
+apps/api-server/config/how-to-fix-lint.txt
+apps/api-server/gradle.properties
+apps/api-server/gradle/wrapper/gradle-wrapper.jar
+apps/api-server/gradle/wrapper/gradle-wrapper.properties
+apps/api-server/gradlew
+apps/api-server/gradlew.bat
+apps/api-server/ktlint-rules/build.gradle.kts
+apps/api-server/ktlint-rules/settings.gradle.kts
+apps/api-server/ktlint-rules/src/main/kotlin/*.kt
+apps/api-server/ktlint-rules/src/main/resources/META-INF/services/io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
+apps/api-server/ktlint-rules/src/test/kotlin/*.kt
+apps/api-server/mise.toml
+apps/api-server/settings.gradle.kts

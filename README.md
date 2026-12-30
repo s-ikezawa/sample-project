@@ -11,6 +11,8 @@ mise install --monorepo
 
 `mise install --monorepo` で、各アプリのツールが入り、Git フックも登録されます。コミットのたびに、ステージした差分に機密情報がないかを [betterleaks](https://github.com/betterleaks/betterleaks) が検査します。push の前には、すべてのアプリの検査が動きます。
 
+置いてよいファイルは [checks/allowed-files.txt](checks/allowed-files.txt) で決めています。足されたファイルをツールが設定として読み、検査が外れるのを防ぐためです。一覧にない種類のファイルを置くと、push の前と CI で止まります。必要なファイルなら、一覧に足してください。
+
 すでに clone してあって push の前の検査が動かないときは、`mise exec -- hk install --mise` で登録し直してください。
 
 ## アプリ

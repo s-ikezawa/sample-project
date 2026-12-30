@@ -8,6 +8,7 @@
 | タスクの一覧 | `mise tasks --all` |
 | 全アプリのテスト | `mise run '//...:test'` |
 | 全アプリのすべての検査（push の前にも動く。CI と同じ） | `mise run '//...:check'` |
+| 置いてよいファイルと、検査を外す書き方の検査（push の前にも動く。CI と同じ） | `./checks/files.sh` |
 | 機密情報の検査（履歴全体。CI と同じ） | `mise exec -- betterleaks git . --include=merges --redact --no-banner` |
 
 ## apps/api-server

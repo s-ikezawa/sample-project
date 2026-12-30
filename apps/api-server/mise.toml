@@ -41,14 +41,7 @@ lint
 # テストは似た形になりやすいので対象にしない。設定は .jscpd.json
 [tasks.duplicates]
 description = "コードの重複を jscpd で検査する"
-# jscpd は KDoc や文字列の中の指示でも検査を外すので、指示があれば先に止める
-run = """
-if grep -rn 'jscpd:ignore' src/main ktlint-rules/src/main; then
-  echo '重複の検査を外す指示は書かない。重複を1か所にまとめる' >&2
-  exit 1
-fi
-jscpd src/main ktlint-rules/src/main
-"""
+run = "jscpd src/main ktlint-rules/src/main"
 
 [tasks.format]
 description = "コードを整形する"

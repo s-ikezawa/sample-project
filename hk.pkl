@@ -52,6 +52,10 @@ hooks {
         check = "betterleaks git . --include=merges --redact --no-banner"
       }
 
+      ["files"] {
+        check = "./checks/files.sh"
+      }
+
       ["apps-check"] {
         check = "mise run '//...:check'"
       }
@@ -62,6 +66,13 @@ hooks {
   // 未コミットの変更だけが対象で、コミット済みの違反、ファイルの削除、テストの失敗は pre-push で止める
   ["check"] {
     steps {
+      ["files"] {
+        check = new CommandSpec {
+          command = "./checks/files.sh"
+          effect = "read"
+        }
+      }
+
       ["api-server-check-for-agent"] {
         glob = List(
           "apps/api-server/**/*.kt",
