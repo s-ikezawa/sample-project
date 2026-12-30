@@ -14,9 +14,10 @@
 | 操作 | コマンド |
 |---|---|
 | 起動（`http://127.0.0.1:8080`。止めるまで終了しない） | `mise run //apps/api-server:dev` |
-| ビルドとテスト | `mise run //apps/api-server:build` |
+| ビルド、テスト、lint | `mise run //apps/api-server:build` |
 | テスト | `mise run //apps/api-server:test` |
 | 一部のテストだけ | `mise run //apps/api-server:test --tests MainTest` |
+| lint（detekt。設定は `apps/api-server/config/detekt/detekt.yml`） | `mise run //apps/api-server:lint` |
 | 整形 | `mise run //apps/api-server:format` |
 | 整形の検査（書き換えない。コミット時にも動く） | `mise run //apps/api-server:format-check` |
 

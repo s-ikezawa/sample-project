@@ -1,0 +1,87 @@
+# 既定の規則から変えるものだけを書く（build.gradle.kts の buildUponDefaultConfig）
+
+complexity:
+  TooManyFunctions:
+    ignorePrivate: true
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  SuspendFunSwallowedCancellation:
+    active: true
+
+exceptions:
+  NotImplementedDeclaration:
+    active: true
+  # 既定では catch (_: Exception) が許されるので、どの名前も許さない
+  TooGenericExceptionCaught:
+    allowedExceptionNameRegex: '$^'
+
+potential-bugs:
+  CastNullableToNonNullableType:
+    active: true
+  CastToNullableType:
+    active: true
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
+  LateinitUsage:
+    active: true
+
+standard-library:
+  DontDowncastCollectionTypes:
+    active: true
+
+style:
+  DataClassShouldBeImmutable:
+    active: true
+  ForbiddenAnnotation:
+    active: true
+    annotations:
+      - reason: '抑制せずにコードを直す。例外が必要なら detekt.yml に書く'
+        value: 'kotlin.Suppress'
+      - reason: '抑制せずにコードを直す。例外が必要なら detekt.yml に書く'
+        value: 'java.lang.SuppressWarnings'
+      - reason: 'copy() で private コンストラクターの検証を回避できてしまう'
+        value: 'kotlin.ExposedCopyVisibility'
+  # 既定の一覧は置き換わる
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - reason: '例外の型を決めて catch する'
+        value: 'kotlin.runCatching'
+      - reason: 'ロガーを使う'
+        value: 'kotlin.io.print'
+      - reason: 'ロガーを使う'
+        value: 'kotlin.io.println'
+  # ForbiddenAnnotation 自体を黙らせる書き方を塞ぐ
+  ForbiddenSuppress:
+    active: true
+    rules:
+      - 'all'
+      - 'All'
+      - 'ALL'
+      - 'style'
+      - 'ForbiddenAnnotation'
+      - 'style:ForbiddenAnnotation'
+      - 'style.ForbiddenAnnotation'
+      - 'detekt:all'
+      - 'detekt:style'
+      - 'detekt:ForbiddenAnnotation'
+      - 'detekt:style:ForbiddenAnnotation'
+  MagicNumber:
+    ignoreEnums: true
+    ignoreRanges: true
+  ReturnCount:
+    excludeGuardClauses: true
+
+  # 整形は ktlint に任せる
+  MaxLineLength:
+    active: false
+  ModifierOrder:
+    active: false
+  NewLineAtEndOfFile:
+    active: false
+  UnusedImport:
+    active: false
+  WildcardImport:
+    active: false
