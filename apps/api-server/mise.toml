@@ -7,12 +7,16 @@ description = "API サーバーを起動する"
 run = "./gradlew run"
 
 [tasks.build]
-description = "ビルドとテストを実行する"
+description = "ビルド、テスト、lint を実行する"
 run = "./gradlew build"
 
 [tasks.test]
 description = "テストを実行する"
 run = "./gradlew test"
+
+[tasks.lint]
+description = "detekt でコードの問題を検査する"
+run = "./gradlew --continue detektMain detektTest"
 
 [tasks.format]
 description = "コードを整形する"

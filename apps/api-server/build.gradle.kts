@@ -1,6 +1,9 @@
+import dev.detekt.gradle.DetektCreateBaselineTask
+
 plugins {
   kotlin("jvm") version "2.5.0"
   application
+  id("dev.detekt") version "2.0.0-alpha.8"
 }
 
 repositories {
@@ -18,6 +21,18 @@ dependencies {
 
 kotlin {
   jvmToolchain(27)
+
+  compilerOptions {
+    allWarningsAsErrors = true
+    freeCompilerArgs.addAll(
+      // private コンストラクターの検証を copy() で回避できないようにする
+      "-Xconsistent-data-class-copy-visibility",
+      // 戻り値の無視を検査する。意図して捨てるときは val _ = ... と書く
+      "-Xreturn-value-checker=full",
+      // ライブラリーの更新で非推奨が増えても、ビルドを止めない
+      "-Xwarning-level=DEPRECATION:warning",
+    )
+  }
 }
 
 application {
@@ -28,6 +43,22 @@ tasks.test {
   useJUnitPlatform()
 }
 
+detekt {
+  buildUponDefaultConfig = true
+  config.setFrom("config/detekt/detekt.yml")
+}
+
+// 既存の違反をまとめて見逃すファイルを作らせない
+tasks.withType<DetektCreateBaselineTask>().configureEach {
+  enabled = false
+}
+
+// 型の情報を使わない検査。同じ規則を detektMain と detektTest で検査するので動かさない
+tasks.detekt {
+  enabled = false
+}
+
 tasks.check {
+  dependsOn(tasks.detektMain, tasks.detektTest)
   dependsOn(gradle.includedBuild("ktlint-rules").task(":check"))
 }
