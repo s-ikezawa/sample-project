@@ -37,3 +37,15 @@ apps/api-server/ktlint-rules/src/main/resources/META-INF/services/io.github.ktli
 apps/api-server/ktlint-rules/src/test/kotlin/*.kt
 apps/api-server/mise.toml
 apps/api-server/settings.gradle.kts
+
+apps/web/.gitignore
+apps/web/index.html
+apps/web/mise.toml
+apps/web/package.json
+apps/web/pnpm-lock.yaml
+apps/web/pnpm-workspace.yaml
+apps/web/src/**/*.ts
+apps/web/src/**/*.tsx
+apps/web/tsconfig.json
+apps/web/tsconfig.vite.json
+apps/web/vite.config.ts
