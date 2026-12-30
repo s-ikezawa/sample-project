@@ -69,9 +69,15 @@ matches=$(search -w 'AssertionMode')
 found=$(printf '%s\n' "$matches" | grep -v '/src/test/kotlin/io/kotest/provided/ProjectConfig\.kt:' || true)
 report '何も確かめないテストを許す設定は書けません。テストで期待する結果を確かめてください' "$found"
 
-found=$(printf '%s\n' "$kotlin" | grep -E '^apps/[^/]+/src/test/kotlin/.*Test\.kt$' | while IFS= read -r file; do
-  [ ! -f "$file" ] || { grep -qF 'FunSpec({' "$file" && ! grep -qw 'abstract' "$file"; } || printf '%s\n' "$file"
+runs_as_test() {
+  case "$1" in
+    *Test.kt) grep -qF 'FunSpec({' "$1" && ! grep -qE '^[a-z ]*abstract [a-z ]*class' "$1" ;;
+    *) ! grep -qF 'FunSpec(' "$1" ;;
+  esac
+}
+found=$(printf '%s\n' "$kotlin" | grep -E '^apps/[^/]+/src/test/kotlin/' | while IFS= read -r file; do
+  [ ! -f "$file" ] || runs_as_test "$file" || printf '%s\n' "$file"
 done)
-report 'テストとして動きません。FunSpec({ … }) を継承した、abstract でないクラスにしてください' "$found"
+report 'テストは、名前が Test で終わるファイルに、abstract でないクラスで FunSpec({ … }) の形で書いてください。ほかの形は、動かないまま合格することがあります' "$found"
 
 exit "$status"
