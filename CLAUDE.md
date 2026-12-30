@@ -16,10 +16,11 @@
 | 操作 | コマンド |
 |---|---|
 | 起動（`http://127.0.0.1:8080`。止めるまで終了しない） | `mise run //apps/api-server:dev` |
-| ビルド、テスト、lint | `mise run //apps/api-server:build` |
-| すべての検査（ビルド、テスト、lint、整形） | `mise run //apps/api-server:check` |
+| ビルド、テスト、ミューテーションテスト、lint | `mise run //apps/api-server:build` |
+| すべての検査（ビルド、テスト、ミューテーションテスト、lint、整形） | `mise run //apps/api-server:check` |
 | テスト | `mise run //apps/api-server:test` |
 | 一部のテストだけ（クラスの単位で指定する。`context` や `test` まで絞ると失敗する） | `mise run //apps/api-server:test --tests MainTest` |
+| ミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる） | `mise run //apps/api-server:mutation` |
 | lint（問題と複雑度は detekt、重複は jscpd） | `mise run //apps/api-server:lint` |
 | 重複の検査だけ（コミット時にも動く） | `mise run //apps/api-server:duplicates` |
 | 整形 | `mise run //apps/api-server:format` |

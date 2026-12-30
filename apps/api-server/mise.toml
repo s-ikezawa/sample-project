@@ -8,7 +8,7 @@ description = "API サーバーを起動する"
 run = "./gradlew run"
 
 [tasks.build]
-description = "ビルド、テスト、lint を実行する"
+description = "ビルド、テスト、ミューテーションテスト、lint を実行する"
 # 片方に問題があっても、もう片方の結果も出す。渡した引数は最後の行に付くので、関数で受け取る
 run = """
 build() {
@@ -24,6 +24,11 @@ build
 [tasks.test]
 description = "テストを実行する"
 run = "./gradlew test"
+
+# check にも含まれる。壊した箇所の一覧は build/reports/mutation/index.html に出る
+[tasks.mutation]
+description = "ミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる）"
+run = "./gradlew mutationTest"
 
 [tasks.lint]
 description = "コードの問題（detekt）と重複（jscpd）を検査する"
@@ -57,7 +62,7 @@ run = "find src ktlint-rules/src *.kts ktlint-rules/*.kts -name '*.kt' -print0 -
 
 # push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
 [tasks.check]
-description = "すべての検査を実行する（ビルド、テスト、lint、整形）"
+description = "すべての検査を実行する（ビルド、テスト、ミューテーションテスト、lint、整形）"
 # 検査に要らない配布用のファイルを作らないように、build ではなく Gradle の check を使う。
 # 1つ失敗しても、残りの検査の結果も出す
 run = """
