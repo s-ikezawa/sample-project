@@ -65,4 +65,13 @@ report '検査を黙らせる書き方は使えません。抑制せずにコー
 found=$(search -iE 'jscpd:ignore')
 report '重複の検査を外す指示は書けません。重複を1か所にまとめてください' "$found"
 
+matches=$(search -w 'AssertionMode')
+found=$(printf '%s\n' "$matches" | grep -v '/src/test/kotlin/io/kotest/provided/ProjectConfig\.kt:' || true)
+report '何も確かめないテストを許す設定は書けません。テストで期待する結果を確かめてください' "$found"
+
+found=$(printf '%s\n' "$kotlin" | grep -E '^apps/[^/]+/src/test/kotlin/.*Test\.kt$' | while IFS= read -r file; do
+  [ ! -f "$file" ] || { grep -qF 'FunSpec({' "$file" && ! grep -qw 'abstract' "$file"; } || printf '%s\n' "$file"
+done)
+report 'テストとして動きません。FunSpec({ … }) を継承した、abstract でないクラスにしてください' "$found"
+
 exit "$status"

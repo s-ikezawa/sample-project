@@ -47,6 +47,8 @@ tasks.test {
   useJUnitPlatform()
   // 既定では例外の名前しか出ず、失敗の理由が分からない
   testLogging.exceptionFormat = TestExceptionFormat.FULL
+  // 飛ばしたテストの名前も出す
+  testLogging.events("failed", "skipped")
 }
 
 detekt {

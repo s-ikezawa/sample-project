@@ -22,6 +22,16 @@ class ProjectConfig : AbstractProjectConfig() {
   override val failOnEmptyTestSuite = true
   override val failOnIgnoredTests = true
   override val extensions: List<Extension> = listOf(element = EmptySpecListener)
+
+  override suspend fun beforeProject() {
+    loaded = true
+  }
+
+  companion object {
+    /** Kotest がこの設定を読んだか。読まれなくても、ほかのテストは成功してしまう。 */
+    var loaded = false
+      private set
+  }
 }
 
 /** テストが1つもないクラスと `context` を失敗にする。Kotest の設定だけでは、どちらも成功になる。 */
@@ -31,8 +41,13 @@ private object EmptySpecListener : FinalizeSpecListener {
     results: Map<TestCase, TestResult>,
   ) {
     val parents = results.keys.map { it.parent?.descriptor }.toSet()
-    val empty = results.keys.filter { it.type == TestType.Container && it.descriptor !in parents }
+    val empty = results
+      .filter { (case, result) -> case.type == TestType.Container && result.isSuccess && case.descriptor !in parents }
+      .keys
+      .map { it.name.name }
     check(value = results.isNotEmpty()) { "${kclass.simpleName} に、動いたテストがない" }
-    check(value = empty.isEmpty()) { "テストのない context がある: ${empty.map { it.name.name }}" }
+    check(value = empty.isEmpty()) {
+      "テストのない context がある: $empty（withData は context を作るので、ループの中に test を書く）"
+    }
   }
 }
