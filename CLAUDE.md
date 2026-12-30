@@ -17,5 +17,7 @@
 | ビルドとテスト | `mise run //apps/api-server:build` |
 | テスト | `mise run //apps/api-server:test` |
 | 一部のテストだけ | `mise run //apps/api-server:test --tests MainTest` |
+| 整形 | `mise run //apps/api-server:format` |
+| 整形の検査（書き換えない。コミット時にも動く） | `mise run //apps/api-server:format-check` |
 
 タスクを追加・変更したら、この一覧も直す。タスクはアプリの `mise.toml` に定義し、ルートの `mise.toml` には書かない。

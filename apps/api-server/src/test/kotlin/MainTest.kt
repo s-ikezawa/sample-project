@@ -6,13 +6,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class MainTest {
-    @Test
-    fun `health は 200 と OK を返す`() = testApplication {
-        application { module() }
+  @Test
+  fun `health は 200 と OK を返す`() = testApplication {
+    application { module() }
 
-        val response = client.get("/health")
+    val response = client.get("/health")
 
-        assertEquals(HttpStatusCode.OK, response.status)
-        assertEquals("OK", response.bodyAsText())
-    }
+    assertEquals(HttpStatusCode.OK, response.status)
+    assertEquals("OK", response.bodyAsText())
+  }
 }
