@@ -63,7 +63,7 @@ hooks {
   }
 
   // Claude Code が作業を終えるときに動く（.claude/hooks/check-on-stop.sh）。
-  // 未コミットの変更だけが対象で、コミット済みの違反、ファイルの削除、テストの失敗は pre-push で止める
+  // files のほかは未コミットの変更だけが対象で、コミット済みの違反、ファイルの削除、テストの失敗は pre-push で止める
   ["check"] {
     steps {
       ["files"] {

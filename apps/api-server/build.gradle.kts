@@ -1,5 +1,6 @@
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.DetektCreateBaselineTask
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
   kotlin("jvm") version "2.5.0"
@@ -47,6 +48,8 @@ tasks.test {
   useJUnitPlatform()
   // 値を返す @Test など、JUnit が警告だけ出して動かさないテストを失敗にする
   systemProperty("junit.platform.discovery.issue.severity.critical", "warning")
+  // 既定では例外の名前しか出ず、失敗の理由が分からない
+  testLogging.exceptionFormat = TestExceptionFormat.FULL
 }
 
 detekt {

@@ -78,6 +78,12 @@ class OnlyKdocCommentRuleTest {
   }
 
   @Test
+  fun `行頭にある1行のコードはコードブロックとして扱わない`() {
+    assertThatCode("/**\n * ```x``` を書く\n *\n * @param x\n */\nfun a(x: Int) = x")
+      .hasLintViolationWithoutAutoCorrect(1, 1, OnlyKdocCommentRule.TAG_MESSAGE)
+  }
+
+  @Test
   fun `宣言の KDoc と文字列の中の記号は許す`() {
     val code =
       """

@@ -16,6 +16,7 @@
       "Edit(/apps/api-server/gradle.properties)",
       "Edit(/apps/api-server/gradle/**)",
       "Edit(/apps/api-server/gradlew)",
+      "Edit(/apps/api-server/gradlew.bat)",
       "Edit(/apps/api-server/settings.gradle.kts)",
       "Edit(/apps/api-server/mise.toml)",
       "Edit(/apps/api-server/config/**)",
