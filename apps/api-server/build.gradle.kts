@@ -134,8 +134,11 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
     "--sourceDirs=$sources",
     "--mutableCodePaths=${layout.buildDirectory.dir("classes/kotlin/main").get().asFile}",
     "--targetClasses=domain.*,usecase.*,adapter.*",
-    // suspend のラムダは、コンパイラーが作る処理まで壊されて、テストでは気づけない
+    // suspend のラムダは、コンパイラーが作る処理まで壊されて、テストでは気づけない。
+    // このため、ラムダの中に直接書いた処理は検査されない（CLAUDE.md の書き方で防ぐ）
     "--excludedMethods=invokeSuspend",
+    // 呼び出しを消す対象から外すもの。suspend 関数に埋め込まれる処理と、PIT が既定で外すログ
+    "--avoidCallsTo=kotlin.ResultKt,java.util.logging,org.apache.log4j,org.slf4j,org.apache.commons.logging",
     "--targetTests=*Test",
     "--excludedTestClasses=architecture.*,io.kotest.*",
     "--threads=4",
@@ -143,9 +146,21 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
     "--timestampedReports=false",
   )
 
+  // 長い統計は画面に出さない。失敗の理由は標準エラーに出る
+  doFirst {
+    (this as JavaExec).standardOutput = report
+      .get()
+      .file("pit.log")
+      .asFile
+      .outputStream()
+  }
+
   doLast {
     // コンパイラーが作る読み出し口。value class の value などは、使っても呼ばれない
+    val getter = Regex("(get|is)[A-Z].*")
     val plainProperty = Regex("""\bval \w+: [^=]*$""")
+    // これ以外は、テストが気づかなかったか、環境の問題で試せなかったもの
+    val noticed = setOf("KILLED", "TIMED_OUT", "MEMORY_ERROR")
     val mutations = javax.xml.parsers.DocumentBuilderFactory
       .newInstance()
       .newDocumentBuilder()
@@ -153,7 +168,7 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
       .getElementsByTagName("mutation")
     val missed = (0 until mutations.length)
       .map { mutations.item(it) as org.w3c.dom.Element }
-      .filter { it.getAttribute("detected") == "false" }
+      .filterNot { it.getAttribute("status") in noticed }
       .mapNotNull { mutation ->
         fun text(
           tag: String,
@@ -161,8 +176,11 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
         val folder = text("mutatedClass").substringBeforeLast(".").replace(".", "/")
         val file = sources.resolve("$folder/${text("sourceFile")}")
         val line = text("lineNumber").toInt()
-        val generated = text("mutatedMethod").startsWith("get") && plainProperty in file.readLines()[line - 1]
-        "$file:$line:1 ${text("mutatedMethod")}: ${text("description")}".takeUnless { generated }
+        // any や count など、コンパイラーが埋め込んだライブラリーの処理は、ファイルにない行になる
+        val source = file.readLines().getOrNull(line - 1)
+        val generated = source == null || (getter.matches(text("mutatedMethod")) && plainProperty in source)
+        "$file:$line:1 ${text("mutatedMethod")}: ${text("description")} (${mutation.getAttribute("status")})"
+          .takeUnless { generated }
       }
     if (missed.isNotEmpty()) {
       throw GradleException(
