@@ -1,0 +1,6 @@
+# 公開から1日たっていない版は入れない。既定でも避けるが、書いておくと、ほかの版がないときに失敗する
+minimumReleaseAge: 1440
+# 公開元を確かめる仕組みが、前の版より弱くなった版は入れない（乗っ取りの対策）
+trustPolicy: no-downgrade
+# package.json に ^ を付けず、版を1つに決める
+saveExact: true

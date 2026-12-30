@@ -26,4 +26,13 @@
 | 整形 | `mise run //apps/api-server:format` |
 | 整形の検査（書き換えない。コミット時にも動く） | `mise run //apps/api-server:format-check` |
 
+## apps/web
+
+| 操作 | コマンド |
+|---|---|
+| 起動（`http://127.0.0.1:5173`。止めるまで終了しない） | `mise run //apps/web:dev` |
+| ビルド | `mise run //apps/web:build` |
+| 型の検査 | `mise run //apps/web:typecheck` |
+| すべての検査（型、ビルド） | `mise run //apps/web:check` |
+
 タスクを追加・変更したら、この一覧も直す。タスクはアプリの `mise.toml` に定義し、ルートの `mise.toml` には書かない。

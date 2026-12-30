@@ -1,0 +1,35 @@
+[tools]
+node = "26.15.1"
+pnpm = "12.31.0"
+
+[tasks.dev]
+description = "開発サーバーを起動する"
+depends = ["install"]
+run = "pnpm exec vite"
+
+[tasks.build]
+description = "配布用のファイルを dist に作る"
+depends = ["install"]
+run = "pnpm exec vite build"
+
+[tasks.typecheck]
+description = "型を検査する"
+depends = ["install"]
+run = "pnpm exec tsc"
+
+# push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
+[tasks.check]
+description = "すべての検査を実行する（型、ビルド）"
+depends = ["install"]
+# 1つ失敗しても、残りの検査の結果も出す
+run = """
+status=0
+pnpm exec tsc || status=1
+pnpm exec vite build || status=1
+exit $status
+"""
+
+# ほかのタスクの前に動く。package.json と pnpm-lock.yaml が食い違うときは、書き換えずに失敗する
+[tasks.install]
+hide = true
+run = "pnpm install --frozen-lockfile"

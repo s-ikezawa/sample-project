@@ -20,5 +20,6 @@ mise install --monorepo
 各アプリは、それぞれのフォルダの中だけで動きます。使い方は各アプリの README を見てください。
 
 - [`apps/api-server`](apps/api-server/README.md): API サーバー（Kotlin / Ktor）
+- [`apps/web`](apps/web/README.md): 画面（React / Vite）
 
 タスクは、ルートからも `mise run //apps/<アプリ名>:<タスク名>` で実行できます。

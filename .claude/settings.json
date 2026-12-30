@@ -21,7 +21,12 @@
       "Edit(/apps/api-server/mise.toml)",
       "Edit(/apps/api-server/config/**)",
       "Edit(/apps/api-server/ktlint-rules/**)",
-      "Edit(/apps/api-server/src/test/kotlin/io/kotest/**)"
+      "Edit(/apps/api-server/src/test/kotlin/io/kotest/**)",
+      "Edit(/apps/web/mise.toml)",
+      "Edit(/apps/web/package.json)",
+      "Edit(/apps/web/pnpm-workspace.yaml)",
+      "Edit(/apps/web/tsconfig.json)",
+      "Edit(/apps/web/vite.config.ts)"
     ]
   },
   "hooks": {
