@@ -63,6 +63,20 @@ tasks.detekt {
 // コンパイルの結果はキャッシュから使い回すが、サーバー本体のテストと detekt は CI で必ず動かす
 tasks.withType<Test>().configureEach {
   outputs.cacheIf { false }
+
+  // @Ignore や assumeTrue で飛ばしたテストを、成功として扱わない
+  val results = reports.junitXml.outputLocation
+  doLast {
+    val skipped = results
+      .get()
+      .asFile
+      .walk()
+      .filter { it.extension == "xml" && "<skipped" in it.readText() }
+      .toList()
+    if (skipped.isNotEmpty()) {
+      throw GradleException("飛ばしたテストがあります。動かして通るように直してください: ${skipped.map { it.name }}")
+    }
+  }
 }
 tasks.withType<Detekt>().configureEach {
   outputs.cacheIf { false }
