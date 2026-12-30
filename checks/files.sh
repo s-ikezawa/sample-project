@@ -104,6 +104,11 @@ report '.ts から .tsx は読み込めません。部品でない処理は .ts 
 found=$(search -E "['\"][./][^'\"]*\.test\.tsx?['\"]")
 report 'テストのファイルは、ほかのファイルから読み込めません。製品の処理は、テストでないファイルに書いてください' "$found"
 
+# .js と書いても .tsx が読み込まれる。Oxlint の import/extensions は、.js と、import() での省略を止めない
+matches=$(search -E "(from|import) *\(? *['\"]\.[^'\"]*['\"]")
+found=$(printf '%s\n' "$matches" | grep -vE "['\"]\.[^'\"]*\.(tsx?|css|json|svg|png)(\?[^'\"]*)?['\"]" || true)
+report '読み込むファイルの拡張子は、.ts や .tsx のように、実際のファイルのとおりに書いてください' "$found"
+
 # 試す値の決め方は vitest.unit.setup.ts でそろえる。変えると、毎回違う値を試したり、試す数が減ったりする
 matches=$(search -E "['\"]fast-check['\"]")
 found=$(printf '%s\n' "$matches" | grep '/src/' | grep -vE '^[^:]+\.test\.ts:' || true)
