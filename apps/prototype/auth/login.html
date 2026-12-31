@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ログイン | サンプル</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <div class="product">
+      <header><a href="top.html">サンプル</a></header>
+      <main>
+        <h1>ログイン</h1>
+        <p id="failed" class="error" role="alert" hidden>メールアドレスかパスワードが違います</p>
+        <form id="form" novalidate>
+          <label for="email">メールアドレス</label>
+          <input id="email" type="email" autocomplete="email" aria-describedby="email-error" />
+          <p id="email-error" class="error" role="alert" hidden>メールアドレスを正しく入力してください</p>
+
+          <label for="password">パスワード</label>
+          <div class="row">
+            <input id="password" type="password" autocomplete="current-password" aria-describedby="password-error" />
+            <button id="toggle" class="secondary small" type="button" aria-label="パスワードを表示">表示</button>
+          </div>
+          <p id="password-error" class="error" role="alert" hidden>パスワードを入力してください</p>
+
+          <button id="submit" type="submit">ログインする</button>
+        </form>
+        <p>はじめての方は<a href="signup.html">新規登録</a></p>
+      </main>
+    </div>
+    <aside class="memo">
+      <h2>メモ（製品には出ません）</h2>
+      <h3>試し方</h3>
+      <ul>
+        <li>パスワードは何でも構いません。メールアドレスで結果が変わります。</li>
+        <li>wrong@example.com: ログインに失敗する</li>
+        <li>ほか（例: taro@example.com）: ログインできる</li>
+      </ul>
+      <h3>仕様</h3>
+      <section>
+        <h4><span class="status">案</span> ログインに失敗したときの表示</h4>
+        <p>「メールアドレスかパスワードが違います」とだけ表示し、どちらが違うかは出さない。登録の途中の人にも、同じ表示を出す。</p>
+        <details>
+          <summary>理由と参考</summary>
+          <p>理由: 登録済みのメールアドレスを、他人に知られないようにするため。</p>
+          <p>参考: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html">OWASP Authentication Cheat Sheet</a> は、理由によらず同じ文を返すよう勧めている（2026-12-31 確認）。</p>
+        </details>
+      </section>
+      <section>
+        <h4><span class="status">未決</span> 続けて失敗したとき</h4>
+        <p>まだ画面に入れていない。失敗するたびに待ち時間を延ばす方法を、たたき台にする。</p>
+        <details>
+          <summary>理由と参考</summary>
+          <p>理由: 総当たりを防ぐため。完全に止めると、他人がわざと失敗して、本人を締め出せてしまう。</p>
+          <p>参考: <a href="https://pages.nist.gov/800-63-4/sp800-63b/authenticators/#throttle">NIST SP 800-63B-4</a> は、続けて失敗できる回数を100回までとし、超えたらその認証の手段を無効にするよう求めている。それまでの間に待ち時間を延ばす例（30秒から1時間）を挙げている。<a href="https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html">OWASP Authentication Cheat Sheet</a> は、回数をアカウントごとに数え、締め出しの悪用に気を付けるよう勧めている（2026-12-31 確認）。</p>
+          <p>参考にない点: 何回目から待たせるかは、私たちが決める必要がある。</p>
+        </details>
+      </section>
+    </aside>
+    <script>
+      const email = document.getElementById("email");
+      const password = document.getElementById("password");
+      const toggle = document.getElementById("toggle");
+
+      toggle.addEventListener("click", () => {
+        const show = password.type === "password";
+        password.type = show ? "text" : "password";
+        toggle.textContent = show ? "隠す" : "表示";
+        toggle.setAttribute("aria-label", show ? "パスワードを隠す" : "パスワードを表示");
+      });
+
+      // 二重送信を防ぐため、送信中はボタンを押せなくする
+      const submit = document.getElementById("submit");
+      const submitLabel = submit.textContent;
+      const setSending = (sending) => {
+        submit.disabled = sending;
+        submit.textContent = sending ? "送信中…" : submitLabel;
+      };
+      // 「戻る」で開き直したときに、押せないまま残らないようにする
+      window.addEventListener("pageshow", () => setSending(false));
+
+      document.getElementById("form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const emailOk = email.value !== "" && email.validity.valid;
+        const passwordOk = password.value !== "";
+        document.getElementById("email-error").hidden = emailOk;
+        document.getElementById("password-error").hidden = passwordOk;
+        document.getElementById("failed").hidden = true;
+        if (!emailOk) {
+          email.focus();
+        } else if (!passwordOk) {
+          password.focus();
+        } else {
+          const sent = email.value;
+          setSending(true);
+          setTimeout(() => {
+            if (sent === "wrong@example.com") {
+              setSending(false);
+              document.getElementById("failed").hidden = false;
+            } else {
+              location.href = "home.html?email=" + encodeURIComponent(sent);
+            }
+          }, 800);
+        }
+      });
+    </script>
+  </body>
+</html>

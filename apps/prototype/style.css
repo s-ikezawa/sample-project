@@ -1,3 +1,4 @@
+/* 色は決めていないので、エラーの赤のほかは、グレースケールだけを使う */
 * {
   box-sizing: border-box;
 }
@@ -10,16 +11,27 @@
 body {
   margin: 0;
   color: #222;
-  background: #f5f5f5;
+  background: #f0f0f0;
   font-family: system-ui, sans-serif;
   line-height: 1.7;
 }
 
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.5rem;
+  background: #fff;
+  border-bottom: 1px solid #ccc;
+}
+
 main {
-  max-width: 40rem;
+  overflow-wrap: anywhere;
+  max-width: 28rem;
   margin: 2rem auto;
   padding: 2rem;
   background: #fff;
+  border: 1px solid #ccc;
   border-radius: 0.5rem;
 }
 
@@ -29,36 +41,173 @@ h1 {
 }
 
 a {
-  color: #0b57d0;
+  color: #222;
 }
 
 label {
   display: block;
-  margin-top: 1rem;
+  margin-top: 1.25rem;
+  font-weight: bold;
 }
 
 input,
 select,
 textarea {
-  max-width: 100%;
-  padding: 0.5rem;
+  display: block;
+  width: 100%;
+  padding: 0.6rem;
   border: 1px solid #767676;
   border-radius: 0.25rem;
   font: inherit;
 }
 
-button {
-  margin-top: 1rem;
-  padding: 0.5rem 1.5rem;
+button,
+.button {
+  display: block;
+  width: 100%;
+  margin-top: 1.5rem;
+  padding: 0.6rem 1.5rem;
   color: #fff;
-  background: #0b57d0;
-  border: 0;
+  background: #333;
+  border: 1px solid #333;
   border-radius: 0.25rem;
   font: inherit;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
 }
 
+/* 主なボタンより目立たせないボタン */
+.secondary {
+  margin-top: 0.75rem;
+  color: #222;
+  background: #fff;
+}
+
 button:disabled {
-  background: #767676;
+  color: #555;
+  background: #ddd;
+  border-color: #ddd;
   cursor: not-allowed;
+}
+
+/* 文の横や入力欄の横に置く、小さいボタン */
+.small {
+  width: auto;
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid #767676;
+  outline-offset: 2px;
+}
+
+.hint {
+  margin: 0.25rem 0 0;
+  color: #555;
+  font-size: 0.875rem;
+}
+
+.error {
+  margin: 0.25rem 0 0;
+  color: #b3261e;
+  font-size: 0.875rem;
+  font-weight: bold;
+}
+
+.error::before {
+  content: "⚠ ";
+}
+
+/* すぐ下にエラーが出ている入力欄 */
+input:has(+ .error:not([hidden])),
+.row:has(~ .error:not([hidden])) input {
+  border-color: #b3261e;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  background: #e6e6e6;
+  border-radius: 0.25rem;
+}
+
+/* 左に製品の画面、右にメモを並べる。狭い画面では、メモを下に置く */
+body:has(> .memo) {
+  display: flex;
+  min-height: 100vh;
+}
+
+.product {
+  flex: 1;
+  min-width: 0;
+}
+
+.product > main {
+  width: calc(100% - 2rem);
+}
+
+/* 製品には出ないメモ */
+.memo {
+  width: 24rem;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  border-left: 1px dashed #767676;
+  font-size: 0.875rem;
+}
+
+.memo h2,
+.memo h3,
+.memo h4 {
+  margin: 0;
+  font-size: inherit;
+}
+
+.memo h3 {
+  margin-top: 1.25rem;
+  color: #555;
+}
+
+.memo p {
+  margin: 0.25rem 0;
+}
+
+.memo ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.memo section {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid #ccc;
+}
+
+.memo summary {
+  color: #555;
+  cursor: pointer;
+}
+
+.status {
+  padding: 0 0.4rem;
+  border: 1px solid #767676;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+}
+
+@media (max-width: 60rem) {
+  body:has(> .memo) {
+    display: block;
+  }
+
+  .memo {
+    width: auto;
+    border-top: 1px dashed #767676;
+    border-left: 0;
+  }
 }

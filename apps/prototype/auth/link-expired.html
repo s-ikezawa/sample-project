@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>使えないリンク | サンプル</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <div class="product">
+      <header><a href="top.html">サンプル</a></header>
+      <main>
+        <h1>このリンクは使えません</h1>
+        <p>期限が切れたか、すでに使われています。登録が終わっていない方は、確認メールをもう一度送ってください。</p>
+        <button id="submit" type="button">確認メールをもう一度送る</button>
+        <p>登録が終わっている方は<a href="login.html">ログイン</a></p>
+      </main>
+    </div>
+    <aside class="memo">
+      <h2>メモ（製品には出ません）</h2>
+      <h3>仕様</h3>
+      <section>
+        <h4><span class="status">案</span> 使えないリンクを開いたとき</h4>
+        <p>期限切れでも、使用済みでも、同じ画面を出す。登録が済んでいる人のために、ログインへのリンクも置く。</p>
+        <details>
+          <summary>理由と参考</summary>
+          <p>理由: 利用者がすることは、送り直すかログインするかのどちらかで、理由を分けて見せなくても困らないため。</p>
+          <p>参考: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html">OWASP Email Validation and Verification Cheat Sheet</a> に、使えないリンクを開いたときの表示の記述はない（2026-12-31 確認）。</p>
+        </details>
+      </section>
+    </aside>
+    <script>
+      const address = new URLSearchParams(location.search).get("email");
+
+      // 二重送信を防ぐため、送信中はボタンを押せなくする
+      const submit = document.getElementById("submit");
+      const submitLabel = submit.textContent;
+      const setSending = (sending) => {
+        submit.disabled = sending;
+        submit.textContent = sending ? "送信中…" : submitLabel;
+      };
+      // 「戻る」で開き直したときに、押せないまま残らないようにする
+      window.addEventListener("pageshow", () => setSending(false));
+
+      submit.addEventListener("click", () => {
+        setSending(true);
+        setTimeout(() => {
+          location.href = "verify-email.html" + (address ? "?email=" + encodeURIComponent(address) : "");
+        }, 800);
+      });
+    </script>
+  </body>
+</html>
