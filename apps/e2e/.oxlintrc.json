@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "promise"],
+  "options": {
+    // 型の情報は tsrs から取る。await の付け忘れ（no-floating-promises）を見つけるのに要る
+    "typeAware": true,
+    "denyWarnings": true,
+    "reportUnusedDisableDirectives": "error"
+  },
+  "categories": { "correctness": "error", "suspicious": "error", "pedantic": "error", "perf": "error" },
+  "rules": {
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "eslint/no-console": "error",
+    "eslint/no-warning-comments": "error",
+    "import/extensions": ["error", "always", { "ignorePackages": true }],
+    // 同じテストを、作りの違うプロトタイプと製品の両方で動かすため
+    "eslint/no-restricted-properties": [
+      "error",
+      { "property": "locator", "message": "getByRole や getByLabel など、使う人に見える役割と名前で探す" },
+      { "property": "getByTestId", "message": "getByRole や getByLabel など、使う人に見える役割と名前で探す" },
+      { "property": "frameLocator", "message": "getByRole や getByLabel など、使う人に見える役割と名前で探す" },
+      { "property": "$", "message": "getByRole や getByLabel など、使う人に見える役割と名前で探す" },
+      { "property": "$$", "message": "getByRole や getByLabel など、使う人に見える役割と名前で探す" },
+      { "object": "page", "property": "click", "message": "getByRole などで探した部品を押す" },
+      { "object": "page", "property": "fill", "message": "getByLabel などで探した部品に入力する" },
+      { "property": "waitForTimeout", "message": "expect で、期待する状態になるまで待つ" },
+      // その瞬間の状態しか見ない。await を忘れて expect に渡すと、必ず合格する
+      { "property": "isVisible", "message": "await expect(部品).toBeVisible() を使う" },
+      { "property": "isHidden", "message": "await expect(部品).toBeHidden() を使う" },
+      { "property": "isEnabled", "message": "await expect(部品).toBeEnabled() を使う" },
+      { "property": "isDisabled", "message": "await expect(部品).toBeDisabled() を使う" },
+      { "property": "isChecked", "message": "await expect(部品).toBeChecked() を使う" }
+    ],
+    // 前の操作が終わってから次をする、正しい処理まで止まる
+    "eslint/no-await-in-loop": "off",
+    // page は、書き換えられる形で定義されている
+    "typescript/prefer-readonly-parameter-types": "off"
+  },
+  "overrides": [{ "files": ["playwright.config.ts"], "rules": { "import/no-default-export": "off" } }]
+}

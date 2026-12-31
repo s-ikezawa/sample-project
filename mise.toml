@@ -5,7 +5,7 @@ monorepo_root = true
 [monorepo]
 # apps/* にすると、検査しない apps/prototype に置かれた mise.toml が、ほかのアプリの CI を壊せる。
 # アプリを足すときは、checks/changed-apps.sh にも足す（忘れると、そこで止まる）
-config_roots = ["apps/api-server", "apps/web"]
+config_roots = ["apps/api-server", "apps/e2e", "apps/web"]
 
 [tools]
 betterleaks = "2.0.3"

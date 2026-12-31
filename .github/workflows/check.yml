@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # main 向けの PR では push の前（hk.pkl の pre-push）と同じ検査、ほかでは全アプリの検査
+  # main 向けの PR では push の前（hk.pkl の pre-push）と同じ検査、ほかでは全アプリの検査。e2e のテストは動かさない
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15

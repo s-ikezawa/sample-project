@@ -1,3 +1,11 @@
+# ゴール
+
+人間が決めるのは、プロトタイプ、e2e、API の仕様まで。それより後の実装は、AI が人間に質問せずに行い、これらのテストが通っていれば、人間がレビューしなくてもよい状態を目指す。
+
+- 仕様は、検証できる形（そのままテストになる文とテスト）で書く。
+- 仕様とテストの良し悪しは、「それだけを読んだ AI が、質問なしで正しく作れるか」「間違った実装なら必ず落ちるか」で判断する。
+- 実装で迷いそうな点は、仕様を決める段階で人間に確かめる。
+
 # コマンド
 
 コマンドは必ずリポジトリのルートで実行する。アプリのフォルダに移動したり、`./gradlew` を直接実行したりせず、mise のタスクを使う。
@@ -25,6 +33,18 @@
 | 重複の検査だけ（コミット時にも動く） | `mise run //apps/api-server:duplicates` |
 | 整形 | `mise run //apps/api-server:format` |
 | 整形の検査（書き換えない。コミット時にも動く） | `mise run //apps/api-server:format-check` |
+
+## apps/e2e
+
+| 操作 | コマンド |
+|---|---|
+| テスト（受け入れ基準を `apps/prototype` の画面で確かめる。`check` と CI には含まれない。`apps/e2e` を変えたら push の前に動く） | `mise run //apps/e2e:test` |
+| 一部のテストだけ（ファイルの名前の一部で指定する） | `mise run //apps/e2e:test signup` |
+| すべてのコードの検査（型、lint、整形） | `mise run //apps/e2e:check` |
+| 型の検査 | `mise run //apps/e2e:typecheck` |
+| lint（コミット時にも動く） | `mise run //apps/e2e:lint` |
+| 整形 | `mise run //apps/e2e:format` |
+| 整形の検査（書き換えない。コミット時にも動く） | `mise run //apps/e2e:format-check` |
 
 ## apps/web
 
