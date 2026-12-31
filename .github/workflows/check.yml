@@ -25,6 +25,8 @@ jobs:
           persist-credentials: false
       # 足されたファイルに検査を差し替えられないように、mise や Gradle より先に、直接動かす
       - run: ./checks/files.sh
+      # PR ではマージ先、main では1つ前のコミットと比べる
+      - run: ./checks/migrations.sh HEAD^1
       # main 向けの PR では変更したアプリだけ、ほかでは全アプリを検査する。
       # check はマージに必須なので、ジョブやワークフローごとは省かず、下のステップだけを省く
       - id: apps

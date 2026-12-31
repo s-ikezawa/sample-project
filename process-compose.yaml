@@ -39,11 +39,18 @@ processes:
     shutdown:
       timeout_seconds: 30
 
-  api-server:
-    command: mise run //apps/api-server:dev
+  migrate:
+    description: アプリの PostgreSQL に、足りないマイグレーションを適用する
+    command: mise run //apps/api-server:migrate
     depends_on:
       services:
         condition: process_healthy
+
+  api-server:
+    command: mise run //apps/api-server:dev
+    depends_on:
+      migrate:
+        condition: process_completed_successfully
     readiness_probe:
       http_get:
         host: 127.0.0.1

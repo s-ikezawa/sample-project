@@ -1,0 +1,3 @@
+# Atlas は、1つのファイルを1つのトランザクションで適用する
+assume_in_transaction = true
+pg_version = "18.0"

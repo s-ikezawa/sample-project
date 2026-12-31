@@ -14,14 +14,18 @@ repositories {
 
 dependencies {
   implementation(platform("io.ktor:ktor-bom:3.6.3"))
+  implementation("com.zaxxer:HikariCP:7.1.0")
   implementation("io.ktor:ktor-server-cio")
+  implementation("org.jdbi:jdbi3-core:3.56.0")
   runtimeOnly("ch.qos.logback:logback-classic:1.6.10")
+  runtimeOnly("org.postgresql:postgresql:42.7.15")
 
   testImplementation("com.tngtech.archunit:archunit:1.5.1")
   testImplementation("io.kotest:kotest-assertions-core:6.3.0")
   testImplementation("io.kotest:kotest-property:6.3.0")
   testImplementation("io.kotest:kotest-runner-junit6:6.3.0")
   testImplementation("io.ktor:ktor-server-test-host")
+  testImplementation("org.testcontainers:testcontainers-postgresql:2.0.5")
 }
 
 kotlin {
@@ -49,6 +53,8 @@ tasks.test {
   useJUnitPlatform()
   // ArchitectureTest がソースの import も読むので、変わったら動かし直す
   inputs.dir("src/main/kotlin")
+  // TestDatabase が適用する
+  inputs.dir("migrations")
   // 既定では例外の名前しか出ず、失敗の理由が分からない
   testLogging.exceptionFormat = TestExceptionFormat.FULL
   // 飛ばしたテストの名前も出す
@@ -124,6 +130,7 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
   val sources = layout.projectDirectory.dir("src/main/kotlin").asFile
   val report = layout.buildDirectory.dir("reports/mutation")
   inputs.dir(sources)
+  inputs.dir("migrations")
   outputs.dir(report)
 
   javaLauncher = javaToolchains.launcherFor(java.toolchain)
@@ -142,6 +149,9 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
     "--targetTests=*Test",
     "--excludedTestClasses=architecture.*,io.kotest.*",
     "--threads=4",
+    // 時間切れは「テストが気づいた」と数える。壊すたびに PostgreSQL の起動から
+    // やり直すことがあるので、起動を待つだけで時間切れにならないように、長めに待つ（ミリ秒）
+    "--timeoutConst=60000",
     "--outputFormats=XML,HTML",
     "--timestampedReports=false",
   )
@@ -178,7 +188,10 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
         val line = text("lineNumber").toInt()
         // any や count など、コンパイラーが埋め込んだライブラリーの処理は、ファイルにない行になる
         val source = file.readLines().getOrNull(line - 1)
-        val generated = source == null || (getter.matches(text("mutatedMethod")) && plainProperty in source)
+        // Java のライブラリーに渡すラムダには、引数が null でないことの確認が埋め込まれる
+        val nullCheck = "kotlin/jvm/internal/Intrinsics::checkNotNull" in text("description")
+        val generated =
+          source == null || nullCheck || (getter.matches(text("mutatedMethod")) && plainProperty in source)
         "$file:$line:1 ${text("mutatedMethod")}: ${text("description")} (${mutation.getAttribute("status")})"
           .takeUnless { generated }
       }

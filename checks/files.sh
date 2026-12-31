@@ -79,6 +79,18 @@ report '検査を黙らせる書き方は使えません。抑制せずにコー
 found=$(search -iE 'jscpd:ignore')
 report '重複の検査を外す指示は書けません。重複を1か所にまとめてください' "$found"
 
+code=0
+found=$(git -c core.quotePath=false grep --untracked -n -iE 'squawk-ignore' -- 'apps/*.sql') || code=$?
+[ "$code" -le 1 ] || exit "$code"
+report 'マイグレーションの検査を黙らせる書き方は使えません。書き方を直し、どうしても必要なら、.squawk.toml の excluded_paths に足してよいかを人に確認してください' "$found"
+
+# checkpoint などの指示があると、適用済みの DB では飛ばされ、空の DB で動くテストでは気づけない
+code=0
+matches=$(git -c core.quotePath=false grep --untracked -n -i 'atlas:' -- 'apps/*.sql') || code=$?
+[ "$code" -le 1 ] || exit "$code"
+found=$(printf '%s\n' "$matches" | grep -vE '^([^:]+:[0-9]+:-- atlas:txmode none)?$' || true)
+report 'マイグレーションに書ける Atlas の指示は「-- atlas:txmode none」だけです' "$found"
+
 matches=$(search -w 'AssertionMode')
 found=$(printf '%s\n' "$matches" | grep -v '/src/test/kotlin/io/kotest/provided/ProjectConfig\.kt:' || true)
 report '何も確かめないテストを許す設定は書けません。テストで期待する結果を確かめてください' "$found"

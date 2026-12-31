@@ -13,6 +13,7 @@
 checks/allowed-files.txt
 checks/changed-apps.sh
 checks/files.sh
+checks/migrations.sh
 docker-compose.yaml
 hk.pkl
 mise.toml
@@ -25,6 +26,7 @@ apps/*/src/test/kotlin/**/*.kt
 apps/api-server/.editorconfig
 apps/api-server/.gitignore
 apps/api-server/.jscpd.json
+apps/api-server/.squawk.toml
 apps/api-server/build.gradle.kts
 apps/api-server/config/detekt/detekt.yml
 apps/api-server/config/how-to-fix-lint.txt
@@ -38,8 +40,11 @@ apps/api-server/ktlint-rules/settings.gradle.kts
 apps/api-server/ktlint-rules/src/main/kotlin/*.kt
 apps/api-server/ktlint-rules/src/main/resources/META-INF/services/io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
 apps/api-server/ktlint-rules/src/test/kotlin/*.kt
+apps/api-server/migrations/*.sql
+apps/api-server/migrations/atlas.sum
 apps/api-server/mise.toml
 apps/api-server/settings.gradle.kts
+apps/api-server/src/main/resources/logback.xml
 
 apps/e2e/.gitignore
 apps/e2e/.oxfmtrc.json
