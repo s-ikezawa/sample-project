@@ -188,7 +188,7 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
         val line = text("lineNumber").toInt()
         // any や count など、コンパイラーが埋め込んだライブラリーの処理は、ファイルにない行になる
         val source = file.readLines().getOrNull(line - 1)
-        // Java のライブラリーに渡すラムダには、引数が null でないことの確認が埋め込まれる
+        // Java のライブラリーから受け取る値には、null でないことの確認が埋め込まれる
         val nullCheck = "kotlin/jvm/internal/Intrinsics::checkNotNull" in text("description")
         val generated =
           source == null || nullCheck || (getter.matches(text("mutatedMethod")) && plainProperty in source)

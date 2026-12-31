@@ -9,7 +9,6 @@ import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
-import org.jdbi.v3.core.Jdbi
 import org.jdbi.v3.core.statement.UnableToExecuteStatementException
 import java.sql.SQLException
 import java.util.concurrent.Callable
@@ -28,8 +27,8 @@ class PostgresOrderRepositoryTest :
 
     context("【サンプル】注文を PostgreSQL に保存する") {
       test("同じ番号の注文は、最初の1つだけを保存し、2つ目からは保存済みの注文を返す") {
-        TestDatabase.open().use { database ->
-          val orders = PostgresOrderRepository(jdbi = Jdbi.create(database))
+        TestDatabase.open().use { postgres ->
+          val orders = PostgresOrderRepository(jdbi = postgres.jdbi)
           val first = order(number = "A-0001", quantity = 1)
 
           orders.addIfAbsent(order = first).shouldBeNull()
@@ -39,8 +38,8 @@ class PostgresOrderRepositoryTest :
       }
 
       test("番号が違えば、どちらも保存する") {
-        TestDatabase.open().use { database ->
-          val orders = PostgresOrderRepository(jdbi = Jdbi.create(database))
+        TestDatabase.open().use { postgres ->
+          val orders = PostgresOrderRepository(jdbi = postgres.jdbi)
 
           orders.addIfAbsent(order = order(number = "A-0001", quantity = 1)).shouldBeNull()
           orders.addIfAbsent(order = order(number = "A-0002", quantity = 1)).shouldBeNull()
@@ -53,8 +52,8 @@ class PostgresOrderRepositoryTest :
           order(number = "A-" + "$it".padStart(length = 4, padChar = '0'), quantity = 1)
         }
 
-        val saved = TestDatabase.open().use { database ->
-          val orders = PostgresOrderRepository(jdbi = Jdbi.create(database))
+        val saved = TestDatabase.open().use { postgres ->
+          val orders = PostgresOrderRepository(jdbi = postgres.jdbi)
           val start = CyclicBarrier(callers)
           val saveAll = Callable {
             val _ = start.await()
@@ -69,22 +68,21 @@ class PostgresOrderRepositoryTest :
       }
 
       test("保存されている数量が範囲の外なら、注文として返さずに失敗する") {
-        TestDatabase.open().use { database ->
-          val jdbi = Jdbi.create(database)
-          jdbi.useHandle<RuntimeException> { handle ->
+        TestDatabase.open().use { postgres ->
+          postgres.jdbi.useHandle<RuntimeException> { handle ->
             val _ = handle.execute("insert into orders (number, quantity) values ('A-0001', 0)")
           }
 
           shouldThrow<IllegalStateException> {
-            PostgresOrderRepository(jdbi = jdbi).addIfAbsent(order = order(number = "A-0001", quantity = 1))
+            PostgresOrderRepository(jdbi = postgres.jdbi).addIfAbsent(order = order(number = "A-0001", quantity = 1))
           }.message shouldBe "保存されている数量が正しくない: 0"
         }
       }
 
       test("数量のない注文は、DB が保存を断る") {
-        TestDatabase.open().use { database ->
+        TestDatabase.open().use { postgres ->
           val failure = shouldThrow<UnableToExecuteStatementException> {
-            Jdbi.create(database).useHandle<RuntimeException> { handle ->
+            postgres.jdbi.useHandle<RuntimeException> { handle ->
               val _ = handle.execute("insert into orders (number) values ('A-0001')")
             }
           }

@@ -1,6 +1,5 @@
 package adapter.persistence
 
-import com.zaxxer.hikari.HikariDataSource
 import org.testcontainers.postgresql.PostgreSQLContainer
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -27,7 +26,7 @@ object TestDatabase {
   }
 
   /** 空の表がそろった新しい DB に、API サーバーと同じ権限でつなぐ。使い終わったら閉じる。 */
-  fun open(): HikariDataSource = create().open()
+  fun open(): PostgreSQL = create().open()
 
   /**
    * 空の表がそろった新しい DB を作る。
@@ -84,5 +83,5 @@ data class TestConnection(
   val password: String,
 ) {
   /** 使い終わったら閉じる。 */
-  fun open(): HikariDataSource = openDatabase(url = url, user = user, password = password)
+  fun open(): PostgreSQL = PostgreSQL(url = url, user = user, password = password)
 }

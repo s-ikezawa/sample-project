@@ -36,7 +36,9 @@ for file in migrations/*.sql; do
   # create index concurrently などのために、トランザクションの外で適用するファイル
   outside=
   ! grep -q '^-- atlas:txmode none$' "$file" || outside=--no-assume-in-transaction
-  squawk --reporter gcc $outside "$file" || status=1
+  findings=$(squawk --reporter gcc $outside "$file") || status=1
+  # この形の行と列は0から数えるので、1を足して、エディターと同じ数え方にする
+  [ -z "$findings" ] || printf '%s\\n' "$findings" | awk -F: -v OFS=: '$2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ { $2++; $3++ } 1'
 done
 exit $status
 """

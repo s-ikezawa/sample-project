@@ -9,7 +9,6 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.put
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import usecase.PlaceOrder
 import usecase.PlaceOrderResult
@@ -28,7 +27,7 @@ import usecase.PlaceOrderResult
  */
 fun Route.orderRoutes(
   placeOrder: PlaceOrder,
-  dispatcher: CoroutineDispatcher = Dispatchers.IO,
+  dispatcher: CoroutineDispatcher,
 ) {
   put(path = "/orders/{number}") {
     val status = withContext(context = dispatcher) { place(placeOrder = placeOrder, parameters = call.parameters) }
