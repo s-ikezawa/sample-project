@@ -34,7 +34,7 @@ hooks {
     }
   }
 
-  // すべての検査に通ったものだけを push する。CI（.github/workflows/check.yml）でも同じ検査をする
+  // 変更したアプリの検査に通ったものだけを push する。PR の CI（.github/workflows/check.yml）でも同じ検査をする
   ["pre-push"] {
     stash = "git"
     steps {
@@ -63,16 +63,12 @@ hooks {
         check = "./checks/files.sh"
       }
 
-      // プロトタイプを作る人が、ほかのアプリの失敗で止まらないように、apps/prototype だけの変更なら省く。CI では省かない。
-      // hk の glob で絞ると、ファイルを消すだけの変更を見落とすので、Git で調べる。調べられないときは検査する
+      // 変更したアプリだけを検査する。hk の glob で絞ると、ファイルを消すだけの変更を見落とすので使わない
       ["apps-check"] {
         check = """
-          changed=$(git -c core.quotePath=false diff --name-only --no-renames origin/main...HEAD) || changed=
-          others=$(printf '%s' "$changed" | grep -v '^apps/prototype/') || true
-          if [ -n "$changed" ] && [ -z "$others" ]; then
-            exit 0
-          fi
-          mise run '//...:check'
+          set -eu
+          tasks=$(./checks/changed-apps.sh origin/main)
+          [ -z "$tasks" ] || mise run $tasks
           """
       }
     }

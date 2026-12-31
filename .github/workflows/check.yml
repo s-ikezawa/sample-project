@@ -14,22 +14,36 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # push の前（hk.pkl の pre-push）と同じ検査
+  # main 向けの PR では push の前（hk.pkl の pre-push）と同じ検査、ほかでは全アプリの検査
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 2 # PR のマージ先と比べるため
           persist-credentials: false
       # 足されたファイルに検査を差し替えられないように、mise や Gradle より先に、直接動かす
       - run: ./checks/files.sh
+      # main 向けの PR では変更したアプリだけ、ほかでは全アプリを検査する。
+      # check はマージに必須なので、ジョブやワークフローごとは省かず、下のステップだけを省く
+      - id: apps
+        env:
+          # PR では、マージ先に PR を取り込んだコミットが取り出される。1つ目の親がマージ先。
+          # 向き先をあとで main に変えても検査は動き直さないので、main 以外に向けた PR では絞らない
+          BASE: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && 'HEAD^1' || '' }}
+        run: |
+          tasks=$(./checks/changed-apps.sh ${BASE:+"$BASE"})
+          echo "検査: ${tasks:-なし}"
+          echo "tasks=$tasks" >> "$GITHUB_OUTPUT"
       - parallel:
           - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+            if: steps.apps.outputs.tasks != ''
             with:
               install_args: --monorepo
           # Gradle 本体とライブラリ。版が変わったときだけ取り直す
           - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+            if: steps.apps.outputs.tasks != ''
             with:
               path: |
                 ~/.gradle/wrapper
@@ -40,6 +54,7 @@ jobs:
           # コンパイルの結果とビルドの準備の結果。小さいので、コミットごとに保存する。
           # 準備の結果には環境変数などが入りうる。fork の PR からも読めるので、このジョブには secrets を渡さない
           - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+            if: steps.apps.outputs.tasks != ''
             with:
               path: |
                 ~/.gradle/caches/build-cache-1
@@ -53,7 +68,10 @@ jobs:
             echo 'org.gradle.jvmargs=-Xmx1g -XX:TieredStopAtLevel=1'
             echo 'kotlin.compiler.execution.strategy=in-process'
           } >> ~/.gradle/gradle.properties
-      - run: mise run '//...:check'
+      - if: steps.apps.outputs.tasks != ''
+        env:
+          TASKS: ${{ steps.apps.outputs.tasks }}
+        run: mise run $TASKS
 
   # 検査を弱める変更を見落とさないように、検査の設定が変わった PR に警告を出す（失敗にはしない）
   guarded-files:

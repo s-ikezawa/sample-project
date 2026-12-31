@@ -3,7 +3,9 @@ min_version = "2026.10.0"
 monorepo_root = true
 
 [monorepo]
-config_roots = ["apps/*"]
+# apps/* にすると、検査しない apps/prototype に置かれた mise.toml が、ほかのアプリの CI を壊せる。
+# アプリを足すときは、checks/changed-apps.sh にも足す（忘れると、そこで止まる）
+config_roots = ["apps/api-server", "apps/web"]
 
 [tools]
 betterleaks = "2.0.3"
