@@ -238,6 +238,16 @@ tester.run("機能から使えるのは同じ機能と shared だけで、app �
   ],
 });
 
+tester.run("src の中から、prototype などの src の外のファイルは使えない", structurePlugin.rules.direction, {
+  valid: [{ code: 'import { a } from "../prototype/a.ts";', filename: file("vite.config.ts") }],
+  invalid: [
+    { code: 'import { a } from "../../../../prototype/a.ts";', filename: ORDER, errors: 1 },
+    { code: 'import { a } from "../../../../prototype/a.ts";', filename: SHARED, errors: 1 },
+    { code: 'import { a } from "../../../prototype/a.ts";', filename: file("src/app/a.ts"), errors: 1 },
+    { code: 'import { a } from "../../a.ts";', filename: file("src/app/a.ts"), errors: 1 },
+  ],
+});
+
 tester.run("ファイルは決めたフォルダに、目的の名前で置く", structurePlugin.rules.folders, {
   valid: [
     { code: "a;", filename: file("src/app/a.ts") },

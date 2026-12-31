@@ -38,6 +38,9 @@ apps/api-server/ktlint-rules/src/test/kotlin/*.kt
 apps/api-server/mise.toml
 apps/api-server/settings.gradle.kts
 
+# 検査のツールを動かさないので、種類を問わない。プロトタイプを作る人が、ファイルの種類で止まらないようにする
+apps/prototype/**
+
 apps/web/.gitignore
 apps/web/.jscpd.json
 apps/web/.oxfmtrc.json

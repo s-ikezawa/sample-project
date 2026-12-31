@@ -42,7 +42,15 @@ const direction: CreateRule = {
       }
       const from = areaOf(file);
       const to = areaOf(new URL(path, file));
-      if (from !== null && to !== null && !canUse(from, to)) {
+      if (from === null) {
+        return;
+      }
+      if (to === null) {
+        context.report({
+          node: source,
+          message: "src の外のファイルは使えない。lint とテストの対象にならないので、必要な処理は src の中に書く",
+        });
+      } else if (!canUse(from, to)) {
         context.report({
           node: source,
           message: `${from} から ${to} は使えない。機能どうしは app で組み合わせ、2つ以上の機能で使うものは shared/<目的の名前> に移す`,
