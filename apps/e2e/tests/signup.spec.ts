@@ -64,6 +64,18 @@ test("開いたときは、エラーは表示されていない", async ({ page 
   await expect(errorMessage(page, FAILED)).toBeHidden();
 });
 
+test("入力欄では、メール用のキーボードと自動入力が使え、先頭の大文字化、自動修正、スペルチェックは働かない", async ({
+  page,
+}) => {
+  await openSignup(page);
+  const field = emailField(page);
+  await expect(field).toHaveAttribute("inputmode", "email");
+  await expect(field).toHaveAttribute("autocomplete", "email");
+  await expect(field).toHaveAttribute("autocapitalize", "none");
+  await expect(field).toHaveAttribute("autocorrect", "off");
+  await expect(field).toHaveAttribute("spellcheck", "false");
+});
+
 test("メールアドレスを送ると、確認メールの案内に進み、入力したメールアドレスが表示される", async ({ page }) => {
   await submit(page, EMAIL);
   await expectGuide(page, EMAIL);
