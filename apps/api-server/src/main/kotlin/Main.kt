@@ -1,6 +1,6 @@
 import adapter.http.orderRoutes
+import adapter.persistence.PostgreSQL
 import adapter.persistence.PostgresOrderRepository
-import adapter.persistence.openDatabase
 import io.ktor.server.application.Application
 import io.ktor.server.cio.CIO
 import io.ktor.server.engine.EmbeddedServer
@@ -8,7 +8,7 @@ import io.ktor.server.engine.embeddedServer
 import io.ktor.server.response.respondText
 import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
-import org.jdbi.v3.core.Jdbi
+import kotlinx.coroutines.CoroutineDispatcher
 import usecase.OrderRepository
 import usecase.PlaceOrder
 
@@ -35,13 +35,17 @@ fun withServer(
     name: String,
   ) = checkNotNull(value = environment[name]) { "環境変数 $name がありません" }
 
-  openDatabase(
+  PostgreSQL(
     url = value(name = "DATABASE_URL"),
     user = value(name = "DATABASE_USER"),
     password = value(name = "DATABASE_PASSWORD"),
-  ).use { database ->
-    val orders = PostgresOrderRepository(jdbi = Jdbi.create(database))
-    run(embeddedServer(factory = CIO, port = port, host = "127.0.0.1") { module(orders = orders) })
+  ).use { postgres ->
+    val orders = PostgresOrderRepository(jdbi = postgres.jdbi)
+    run(
+      embeddedServer(factory = CIO, port = port, host = "127.0.0.1") {
+        module(orders = orders, dispatcher = postgres.dispatcher)
+      },
+    )
   }
 }
 
@@ -51,15 +55,17 @@ fun withServer(
  * `GET /health` は、サーバーが起動していれば 200 と `OK` を返す。
  *
  * @param orders 注文の保存先
+ * @param dispatcher DB の応答を待つ処理を動かす場所
  */
 private fun Application.module(
   orders: OrderRepository,
+  dispatcher: CoroutineDispatcher,
 ) {
   val placeOrder = PlaceOrder(orders = orders)
   routing {
     get(path = "/health") {
       call.respondText(text = "OK")
     }
-    orderRoutes(placeOrder = placeOrder)
+    orderRoutes(placeOrder = placeOrder, dispatcher = dispatcher)
   }
 }
