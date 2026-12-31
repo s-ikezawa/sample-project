@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await openSignup(page);
 });
 
-// 前後の空白を除いてから、HTML の標準の判定式（input の type="email" と同じもの）で判定する。
+// 前後の空白（全角も）を除いてから、HTML の標準の判定式（input の type="email" と同じもの）で判定する。
 // ただし、日本語のドメインは、xn-- で始まる表記も含めて断る。長さは254文字まで。
 // API も、画面を通さずに直接呼ばれたときのために、前後の空白を除くことも含めて、同じ判定をする
 const ACCEPTED: { email: string; form: string; shown?: string }[] = [
@@ -21,6 +21,8 @@ const ACCEPTED: { email: string; form: string; shown?: string }[] = [
   { email: "taro@mail.example.co.jp", form: "@ の後ろに . がいくつもある" },
   { email: "taro@example", form: "@ の後ろに . がない" },
   { email: "  taro@example.com  ", form: "前後の空白は除く", shown: "taro@example.com" },
+  { email: "　taro@example.com　", form: "前後の全角の空白も除く", shown: "taro@example.com" },
+  { email: "o'neil_x/y@example.com", form: "@ の前に ' や / などの記号がある" },
 ];
 
 const REJECTED = [
@@ -40,6 +42,9 @@ const REJECTED = [
   { email: "taro@example.com.", form: "末尾が ." },
   { email: "taro@例え.jp", form: "日本語のドメイン" },
   { email: "taro@xn--r8jz45g.jp", form: "日本語のドメインを英数字に変えたもの" },
+  { email: "taro@example-.com", form: "@ の後ろの区切りが - で終わる" },
+  { email: "taro@XN--r8jz45g.jp", form: "日本語のドメインを英数字に変えたもの（大文字）" },
+  { email: "taro@mail.xn--r8jz45g.jp", form: "途中の区切りが xn-- で始まる" },
 ];
 
 for (const { email, form, shown = email } of ACCEPTED) {
@@ -67,4 +72,8 @@ test("受け付ける形: 254文字", async ({ page }) => {
 
 test("受け付けない形: 255文字", async ({ page }) => {
   await expectRejected(page, emailOfLength(255));
+});
+
+test("受け付けない形: @ の後ろの区切りが64文字", async ({ page }) => {
+  await expectRejected(page, `taro@${"b".repeat(64)}.com`);
 });
