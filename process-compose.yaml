@@ -1,0 +1,41 @@
+# mise exec -- process-compose up で、開発に使うものをすべて起動する
+version: "0.5"
+
+processes:
+  services:
+    description: PostgreSQL、Keycloak、Mailpit（docker-compose.yaml）
+    command: docker compose up
+    readiness_probe:
+      exec:
+        # コンテナーが1つ以上あり、すべて healthy になるまで待つ。
+        # {{ }} は Process Compose も置き換えるので、もう1重の {{ }} で包んで docker に渡す
+        command: docker compose ps --all --format '{{"{{.Health}}"}}' | awk '$0 != "healthy" { bad = 1 } END { exit bad || NR == 0 }'
+      period_seconds: 2
+      timeout_seconds: 10
+      # 初めての起動は、イメージのダウンロードに時間がかかる
+      failure_threshold: 300
+    shutdown:
+      timeout_seconds: 30
+
+  api-server:
+    command: mise run //apps/api-server:dev
+    depends_on:
+      services:
+        condition: process_healthy
+    readiness_probe:
+      http_get:
+        host: 127.0.0.1
+        port: 8080
+        path: /health
+      period_seconds: 2
+      failure_threshold: 60
+
+  web:
+    command: mise run //apps/web:dev
+    readiness_probe:
+      http_get:
+        host: 127.0.0.1
+        port: 5173
+        path: /
+      period_seconds: 2
+      failure_threshold: 60

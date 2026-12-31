@@ -13,8 +13,10 @@
 checks/allowed-files.txt
 checks/changed-apps.sh
 checks/files.sh
+docker-compose.yaml
 hk.pkl
 mise.toml
+process-compose.yaml
 
 apps/*/*.md
 apps/*/src/main/kotlin/**/*.kt
