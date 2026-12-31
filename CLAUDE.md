@@ -14,6 +14,7 @@
 |---|---|
 | セットアップ（ツールと Git フック） | `mise trust && mise install --monorepo` |
 | タスクの一覧 | `mise tasks --all` |
+| すべて起動（`web`、API サーバー、PostgreSQL、Keycloak、Mailpit。Docker が要る。止めるまで終了しない。接続先は `README.md`） | `mise exec -- process-compose up -t=false` |
 | 全アプリのテスト | `mise run '//...:test'` |
 | 全アプリのすべての検査（push の前と main 向けの PR の CI では、変更したアプリだけが動く。`apps` の外を変えたら全アプリ） | `mise run '//...:check'` |
 | 置いてよいファイルと、検査を外す書き方の検査（push の前にも動く。CI と同じ） | `./checks/files.sh` |

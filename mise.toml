@@ -10,6 +10,11 @@ config_roots = ["apps/api-server", "apps/e2e", "apps/web"]
 [tools]
 betterleaks = "2.0.3"
 hk = "2.19.0"
+process-compose = "1.130.0"
+
+[env]
+# process-compose を外から操作するサーバーは、既定で apps/api-server と同じ 8080 番を使うので、動かさない
+PC_NO_SERVER = "true"
 
 [hooks]
 postinstall = "hk install --mise"

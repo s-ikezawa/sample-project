@@ -1,0 +1,69 @@
+# 手元の開発で使うサービス。パスワードは手元だけのもので、どれも 127.0.0.1 からしかつながらない
+name: sample-project
+
+services:
+  postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: app
+    configs:
+      # データが空のとき、最初の1回だけ動く
+      - source: create-keycloak-database
+        target: /docker-entrypoint-initdb.d/create-keycloak-database.sql
+    ports:
+      - 127.0.0.1:5432:5432
+    volumes:
+      # 18 から、置き場所が /var/lib/postgresql/data ではなくなった
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      # 最初の準備の間だけ動く仮のサーバーは TCP で受け付けないので、-h を付けて区別する
+      test: pg_isready -h 127.0.0.1 -U app
+      interval: 2s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.4
+    command: start-dev
+    environment:
+      # 値は各自の .env から渡す。書いていなければ、管理者なしで起動する
+      KC_BOOTSTRAP_ADMIN_USERNAME:
+      KC_BOOTSTRAP_ADMIN_PASSWORD:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: app
+      KC_DB_PASSWORD: app
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      # 8080 は apps/api-server が使う
+      - 127.0.0.1:8081:8080
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # curl が入っていないので、bash だけで確かめる
+      test:
+        - CMD
+        - bash
+        - -c
+        - exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\r\n\r\n' >&3 && grep -q '"UP"' <&3
+      interval: 3s
+      retries: 60
+
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - 127.0.0.1:1025:1025
+      - 127.0.0.1:8025:8025
+    healthcheck:
+      test: /mailpit readyz
+      interval: 2s
+      retries: 15
+
+configs:
+  create-keycloak-database:
+    content: CREATE DATABASE keycloak;
+
+volumes:
+  postgres:
