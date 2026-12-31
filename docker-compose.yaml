@@ -2,16 +2,13 @@
 name: sample-project
 
 services:
+  # アプリのデータ。流出しても個人が分からないように、メールアドレスなどの個人情報は入れない
   postgres:
     image: postgres:18.7
     environment:
       POSTGRES_USER: app
       POSTGRES_PASSWORD: app
       POSTGRES_DB: app
-    configs:
-      # データが空のとき、最初の1回だけ動く
-      - source: create-keycloak-database
-        target: /docker-entrypoint-initdb.d/create-keycloak-database.sql
     ports:
       - 127.0.0.1:5432:5432
     volumes:
@@ -23,6 +20,22 @@ services:
       interval: 2s
       retries: 30
 
+  # 個人情報（Keycloak のユーザー）。アプリのデータとは、サーバーから分ける。
+  # Keycloak しかつながらないネットワークに置くので、パスワードは付けない
+  keycloak-postgres:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: keycloak
+      POSTGRES_HOST_AUTH_METHOD: trust
+    networks:
+      - keycloak-database
+    volumes:
+      - keycloak-postgres:/var/lib/postgresql
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U keycloak
+      interval: 2s
+      retries: 30
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.4
     command: start-dev
@@ -31,15 +44,17 @@ services:
       KC_BOOTSTRAP_ADMIN_USERNAME:
       KC_BOOTSTRAP_ADMIN_PASSWORD:
       KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
-      KC_DB_USERNAME: app
-      KC_DB_PASSWORD: app
+      KC_DB_URL: jdbc:postgresql://keycloak-postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
       KC_HEALTH_ENABLED: "true"
     ports:
       # 8080 は apps/api-server が使う
       - 127.0.0.1:8081:8080
+    networks:
+      - default
+      - keycloak-database
     depends_on:
-      postgres:
+      keycloak-postgres:
         condition: service_healthy
     healthcheck:
       # curl が入っていないので、bash だけで確かめる
@@ -61,9 +76,10 @@ services:
       interval: 2s
       retries: 15
 
-configs:
-  create-keycloak-database:
-    content: CREATE DATABASE keycloak;
+networks:
+  keycloak-database:
+    internal: true
 
 volumes:
+  keycloak-postgres:
   postgres:
