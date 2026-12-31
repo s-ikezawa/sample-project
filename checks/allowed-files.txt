@@ -69,6 +69,14 @@ apps/web/vitest.unit.setup.ts
 
 specs/*/*.md
 
+specs/api/*.tsp
+specs/api/.gitignore
+specs/api/mise.toml
+specs/api/package.json
+specs/api/pnpm-lock.yaml
+specs/api/pnpm-workspace.yaml
+specs/api/tspconfig.yaml
+
 specs/database/.squawk.toml
 specs/database/migrations/*.sql
 specs/database/migrations/atlas.sum

@@ -8,7 +8,7 @@
 
 # フォルダの分け方
 
-- `specs`: 実装の前に決め、実装では変えないもの。`prototype`、`e2e`、API の仕様は人が決める。`database` は設計で決める。
+- `specs`: 実装の前に決め、実装では変えないもの。`prototype`、`e2e`、`api` は人が決める。`database` は設計で決める。
 - `apps`: 仕様をもとに作るもの。実装で仕様の変更が必要だと分かったら、自分で変えずに報告する。
 
 # コマンド
@@ -56,6 +56,15 @@
 | 重複の検査だけ | `mise run //apps/web:duplicates` |
 | 整形 | `mise run //apps/web:format` |
 | 整形の検査（書き換えない。コミット時にも動く） | `mise run //apps/web:format-check` |
+
+## specs/api
+
+| 操作 | コマンド |
+|---|---|
+| 検査（文法と参照、整形。コミット時にも動く） | `mise run //specs/api:check` |
+| OpenAPI を `specs/api/dist/openapi.yaml` に作る | `mise run //specs/api:build` |
+| 整形 | `mise run //specs/api:format` |
+| 整形の検査（書き換えない） | `mise run //specs/api:format-check` |
 
 ## specs/database
 

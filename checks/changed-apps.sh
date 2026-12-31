@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 # 検査のタスクを出力する。検査のないフォルダでは何も出力せず、知らない名前なら失敗する
 task() {
   case "$1" in
-    apps/api-server | apps/web | specs/database | specs/e2e) echo "//$1:check" ;;
+    apps/api-server | apps/web | specs/api | specs/database | specs/e2e) echo "//$1:check" ;;
     specs/prototype) ;;
     *) return 1 ;;
   esac
@@ -20,6 +20,7 @@ task() {
 affected() {
   echo "$1"
   case "$1" in
+    specs/api) printf '%s\n' apps/api-server apps/web ;;
     specs/database) echo apps/api-server ;;
   esac
 }
@@ -57,7 +58,7 @@ changed=$(git -c core.quotePath=false diff --name-only --no-renames "$1...HEAD" 
 [ -n "$changed" ] || all
 
 # ほかの場所のファイルは、すべてに影響しうる。引用符などを含む名前は " で始まるので、ここに当たる
-if printf '%s\n' "$changed" | grep -qvE '^(apps/(api-server|web)|specs/(database|e2e|prototype))/'; then
+if printf '%s\n' "$changed" | grep -qvE '^(apps/(api-server|web)|specs/(api|database|e2e|prototype))/'; then
   all
 fi
 

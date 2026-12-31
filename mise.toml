@@ -5,7 +5,7 @@ monorepo_root = true
 [monorepo]
 # specs/* にすると、検査しない specs/prototype に置かれた mise.toml が、ほかの CI を壊せる。
 # フォルダを足すときは、checks/changed-apps.sh にも足す（忘れると、そこで止まる）
-config_roots = ["apps/api-server", "apps/web", "specs/database", "specs/e2e"]
+config_roots = ["apps/api-server", "apps/web", "specs/api", "specs/database", "specs/e2e"]
 
 [tools]
 betterleaks = "2.0.3"

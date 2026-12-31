@@ -53,8 +53,9 @@ tasks.test {
   useJUnitPlatform()
   // ArchitectureTest がソースの import も読むので、変わったら動かし直す
   inputs.dir("src/main/kotlin")
-  // TestDatabase が適用する
+  // TestDatabase が適用する。適用のコマンドは mise.toml にある
   inputs.dir("../../specs/database/migrations")
+  inputs.file("../../specs/database/mise.toml")
   // 既定では例外の名前しか出ず、失敗の理由が分からない
   testLogging.exceptionFormat = TestExceptionFormat.FULL
   // 飛ばしたテストの名前も出す
@@ -131,6 +132,7 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
   val report = layout.buildDirectory.dir("reports/mutation")
   inputs.dir(sources)
   inputs.dir("../../specs/database/migrations")
+  inputs.file("../../specs/database/mise.toml")
   outputs.dir(report)
 
   javaLauncher = javaToolchains.launcherFor(java.toolchain)

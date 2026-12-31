@@ -25,6 +25,12 @@ hooks {
         check = "mise run duplicates"
       }
 
+      ["api-spec-check"] {
+        dir = "specs/api"
+        glob = List("*.tsp", "*.yaml", "package.json")
+        check = "mise run check"
+      }
+
       ["database-check"] {
         dir = "specs/database"
         glob = List("migrations/*", ".squawk.toml")
@@ -46,7 +52,7 @@ hooks {
     }
   }
 
-  // 変更したアプリの検査に通ったものだけを push する。PR の CI（.github/workflows/check.yml）でも同じ検査をする
+  // 変更したフォルダと、それを使うフォルダの検査に通ったものだけを push する。PR の CI（.github/workflows/check.yml）でも同じ検査をする
   ["pre-push"] {
     stash = "git"
     steps {
@@ -79,7 +85,7 @@ hooks {
         check = "./checks/migrations.sh origin/main"
       }
 
-      // 変更したアプリだけを検査する。hk の glob で絞ると、ファイルを消すだけの変更を見落とすので使わない
+      // 変更したフォルダと、それを使うフォルダだけを検査する。hk の glob で絞ると、ファイルを消すだけの変更を見落とすので使わない
       ["apps-check"] {
         check = """
           set -eu
@@ -121,10 +127,19 @@ hooks {
         }
       }
 
-      ["database-check"] {
+      ["api-spec-check"] {
+        glob = List("specs/api/*.tsp", "specs/api/*.yaml", "specs/api/package.json", "specs/api/mise.toml")
+        // 書き込む先は Git の管理外の node_modules と dist だけ
+        check = new CommandSpec {
+          command = "mise run --quiet //specs/api:check"
+          effect = "read"
+        }
+      }
+
+      ["database-check-for-agent"] {
         glob = List("specs/database/migrations/**", "specs/database/.squawk.toml", "specs/database/mise.toml")
         check = new CommandSpec {
-          command = "mise run --quiet //specs/database:check"
+          command = "mise run --quiet //specs/database:check-for-agent"
           effect = "read"
         }
       }

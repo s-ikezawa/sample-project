@@ -1,0 +1,40 @@
+[tools]
+node = "26.15.1"
+pnpm = "12.31.0"
+
+[tasks.build]
+description = "OpenAPI の定義を dist/openapi.yaml に作る"
+depends = ["install"]
+run = "pnpm exec tsp compile ."
+
+[tasks.format]
+description = "仕様を整形する"
+depends = ["install"]
+run = "pnpm exec tsp format '**/*.tsp'"
+
+[tasks.format-check]
+description = "整形されているかを検査する（書き換えない）"
+depends = ["install"]
+run = "pnpm exec tsp format --check '**/*.tsp'"
+
+# コミット時、push の前、Claude Code が作業を終えるとき（ルートの hk.pkl）と、CI が呼び出す
+[tasks.check]
+description = "すべての検査を実行する（文法と参照、整形）"
+depends = ["install"]
+# 1つ失敗しても、残りの検査の結果も出す
+run = """
+status=0
+# どこからも読み込まれないファイルは、文法も参照も検査されず、OpenAPI にも出ない
+for file in *.tsp; do
+  [ "$file" = main.tsp ] || grep -qxF "import \\"./$file\\";" main.tsp || { echo "$file を main.tsp から import する" >&2; status=1; }
+done
+# OpenAPI に書き出すまで見つからない間違いがあるので、dist にも書き出す
+pnpm exec tsp compile . --warn-as-error || status=1
+pnpm exec tsp format --check '**/*.tsp' || status=1
+exit $status
+"""
+
+# ほかのタスクの前に動く。package.json と pnpm-lock.yaml が食い違うときは、書き換えずに失敗する
+[tasks.install]
+hide = true
+run = "pnpm install --frozen-lockfile --loglevel=error"
