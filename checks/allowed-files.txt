@@ -26,7 +26,6 @@ apps/*/src/test/kotlin/**/*.kt
 apps/api-server/.editorconfig
 apps/api-server/.gitignore
 apps/api-server/.jscpd.json
-apps/api-server/.squawk.toml
 apps/api-server/build.gradle.kts
 apps/api-server/config/detekt/detekt.yml
 apps/api-server/config/how-to-fix-lint.txt
@@ -40,25 +39,9 @@ apps/api-server/ktlint-rules/settings.gradle.kts
 apps/api-server/ktlint-rules/src/main/kotlin/*.kt
 apps/api-server/ktlint-rules/src/main/resources/META-INF/services/io.github.ktlint.core.cli.ruleset.core.api.RuleSetV2Provider
 apps/api-server/ktlint-rules/src/test/kotlin/*.kt
-apps/api-server/migrations/*.sql
-apps/api-server/migrations/atlas.sum
 apps/api-server/mise.toml
 apps/api-server/settings.gradle.kts
 apps/api-server/src/main/resources/logback.xml
-
-apps/e2e/.gitignore
-apps/e2e/.oxfmtrc.json
-apps/e2e/.oxlintrc.json
-apps/e2e/mise.toml
-apps/e2e/package.json
-apps/e2e/playwright.config.ts
-apps/e2e/pnpm-lock.yaml
-apps/e2e/pnpm-workspace.yaml
-apps/e2e/tests/**/*.ts
-apps/e2e/tsconfig.json
-
-# 検査のツールを動かさないので、種類を問わない。プロトタイプを作る人が、ファイルの種類で止まらないようにする
-apps/prototype/**
 
 apps/web/.gitignore
 apps/web/.jscpd.json
@@ -83,3 +66,24 @@ apps/web/vite.config.ts
 apps/web/vitest.setup.ts
 apps/web/vitest.unit.config.ts
 apps/web/vitest.unit.setup.ts
+
+specs/*/*.md
+
+specs/database/.squawk.toml
+specs/database/migrations/*.sql
+specs/database/migrations/atlas.sum
+specs/database/mise.toml
+
+specs/e2e/.gitignore
+specs/e2e/.oxfmtrc.json
+specs/e2e/.oxlintrc.json
+specs/e2e/mise.toml
+specs/e2e/package.json
+specs/e2e/playwright.config.ts
+specs/e2e/pnpm-lock.yaml
+specs/e2e/pnpm-workspace.yaml
+specs/e2e/tests/**/*.ts
+specs/e2e/tsconfig.json
+
+# 検査のツールを動かさないので、種類を問わない。プロトタイプを作る人が、ファイルの種類で止まらないようにする
+specs/prototype/**

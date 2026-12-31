@@ -25,15 +25,15 @@ hooks {
         check = "mise run duplicates"
       }
 
-      ["api-server-migrations"] {
-        dir = "apps/api-server"
+      ["database-check"] {
+        dir = "specs/database"
         glob = List("migrations/*", ".squawk.toml")
-        check = "mise run migration-lint"
+        check = "mise run check"
       }
 
       // 速いので、変えていないファイルも含めて検査する
       ["e2e-lint"] {
-        dir = "apps/e2e"
+        dir = "specs/e2e"
         glob = List("**/*.ts", "**/*.json")
         check = "status=0; mise run format-check || status=1; mise run lint || status=1; exit $status"
       }
@@ -85,10 +85,10 @@ hooks {
           set -eu
           tasks=$(./checks/changed-apps.sh origin/main)
           [ -z "$tasks" ] || mise run $tasks
-          # e2e のテストは時間がかかるので、CI では動かさず、apps/e2e を変えたときにここでだけ動かす。
+          # e2e のテストは時間がかかるので、CI では動かさず、specs/e2e を変えたときにここでだけ動かす。
           # 比べられないときは動かす。ほかの検査と並べると、負荷で時間切れになることがあるので、最後に動かす
-          e2e=$(git diff --name-only origin/main...HEAD -- apps/e2e) || e2e=unknown
-          [ -z "$e2e" ] || mise run //apps/e2e:test
+          e2e=$(git diff --name-only origin/main...HEAD -- specs/e2e) || e2e=unknown
+          [ -z "$e2e" ] || mise run //specs/e2e:test
           """
       }
     }
@@ -111,9 +111,7 @@ hooks {
           "apps/api-server/**/*.kts",
           "apps/api-server/**/.editorconfig",
           "apps/api-server/.jscpd.json",
-          "apps/api-server/.squawk.toml",
           "apps/api-server/config/**",
-          "apps/api-server/migrations/**",
           "apps/api-server/mise.toml"
         )
         // hk agent stop-hook は、影響を宣言したコマンドだけを動かす。書き込む先は Git の管理外の build などだけ
@@ -123,11 +121,19 @@ hooks {
         }
       }
 
+      ["database-check"] {
+        glob = List("specs/database/migrations/**", "specs/database/.squawk.toml", "specs/database/mise.toml")
+        check = new CommandSpec {
+          command = "mise run --quiet //specs/database:check"
+          effect = "read"
+        }
+      }
+
       ["e2e-check-for-agent"] {
-        glob = List("apps/e2e/**/*.ts", "apps/e2e/**/*.json", "apps/e2e/mise.toml")
+        glob = List("specs/e2e/**/*.ts", "specs/e2e/**/*.json", "specs/e2e/mise.toml")
         // 書き込む先は Git の管理外の node_modules だけ
         check = new CommandSpec {
-          command = "mise run --quiet //apps/e2e:check-for-agent"
+          command = "mise run --quiet //specs/e2e:check-for-agent"
           effect = "read"
         }
       }

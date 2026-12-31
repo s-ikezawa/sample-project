@@ -23,7 +23,7 @@ files() {
 # 見つからないとき（終了コード 1）だけを合格にする。検索そのものの失敗は、合格にしない
 search() {
   code=0
-  git -c core.quotePath=false -c submodule.recurse=false grep --untracked -n "$@" -- 'apps/*.kt' 'apps/*.ts' 'apps/*.tsx' || code=$?
+  git -c core.quotePath=false -c submodule.recurse=false grep --untracked -n "$@" -- 'apps/*.kt' 'apps/*.ts' 'apps/*.tsx' 'specs/*.ts' || code=$?
   [ "${code}" -le 1 ] || return "${code}"
 }
 
@@ -80,13 +80,13 @@ found=$(search -iE 'jscpd:ignore')
 report '重複の検査を外す指示は書けません。重複を1か所にまとめてください' "$found"
 
 code=0
-found=$(git -c core.quotePath=false grep --untracked -n -iE 'squawk-ignore' -- 'apps/*.sql') || code=$?
+found=$(git -c core.quotePath=false grep --untracked -n -iE 'squawk-ignore' -- 'specs/*.sql') || code=$?
 [ "$code" -le 1 ] || exit "$code"
 report 'マイグレーションの検査を黙らせる書き方は使えません。書き方を直し、どうしても必要なら、.squawk.toml の excluded_paths に足してよいかを人に確認してください' "$found"
 
 # checkpoint などの指示があると、適用済みの DB では飛ばされ、空の DB で動くテストでは気づけない
 code=0
-matches=$(git -c core.quotePath=false grep --untracked -n -i 'atlas:' -- 'apps/*.sql') || code=$?
+matches=$(git -c core.quotePath=false grep --untracked -n -i 'atlas:' -- 'specs/*.sql') || code=$?
 [ "$code" -le 1 ] || exit "$code"
 found=$(printf '%s\n' "$matches" | grep -vE '^([^:]+:[0-9]+:-- atlas:txmode none)?$' || true)
 report 'マイグレーションに書ける Atlas の指示は「-- atlas:txmode none」だけです' "$found"

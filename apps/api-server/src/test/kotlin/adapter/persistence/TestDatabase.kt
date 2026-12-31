@@ -4,7 +4,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
- * テスト用の PostgreSQL。1つだけ起動し、`migrations` を適用した DB を、テストごとに複製して渡す。
+ * テスト用の PostgreSQL。1つだけ起動し、`specs/database` のマイグレーションを適用した DB を、テストごとに複製して渡す。
  *
  * 版は、ルートの `docker-compose.yaml` の `postgres` とそろえる。
  */
@@ -59,15 +59,14 @@ object TestDatabase {
     }
   }
 
-  /** 開発や本番と同じ Atlas のコマンドで適用する。mise のタスクから動かすと、PATH に入っている。 */
+  /** 手元の PostgreSQL に適用するのと同じタスクを使う。 */
   private fun migrate() {
     val target = "postgres://${server.username}:${server.password}@${server.host}:${server.firstMappedPort}/$TEMPLATE"
     val process = ProcessBuilder(
-      "atlas",
-      "migrate",
-      "apply",
-      "--dir",
-      "file://migrations",
+      "mise",
+      "run",
+      "--quiet",
+      "//specs/database:apply",
       "--url",
       "$target?sslmode=disable",
     ).redirectErrorStream(true).start()

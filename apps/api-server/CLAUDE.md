@@ -20,7 +20,7 @@ KDoc に【サンプル実装】とあるもの（注文）は、書き方の見
 # データベース
 
 - メールアドレスなどの個人情報は、アプリの DB にもログにも入れない。個人情報は Keycloak だけに保存し、アプリの DB には Keycloak のユーザー ID を入れる。
-- `main` にあるマイグレーションは変えずに、新しいものを足す。
+- 表は `specs/database` の仕様どおりに使う。
 - DB を使うユースケースは、ルートで、`Main.kt` から渡される `PostgreSQL.dispatcher` の `withContext` で呼ぶ。`Dispatchers.IO` をそのまま使うと、DB を待つ間、DB を使わないリクエストも止まる。
 
 # テストの書き方

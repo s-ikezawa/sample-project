@@ -54,7 +54,7 @@ tasks.test {
   // ArchitectureTest がソースの import も読むので、変わったら動かし直す
   inputs.dir("src/main/kotlin")
   // TestDatabase が適用する
-  inputs.dir("migrations")
+  inputs.dir("../../specs/database/migrations")
   // 既定では例外の名前しか出ず、失敗の理由が分からない
   testLogging.exceptionFormat = TestExceptionFormat.FULL
   // 飛ばしたテストの名前も出す
@@ -130,7 +130,7 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
   val sources = layout.projectDirectory.dir("src/main/kotlin").asFile
   val report = layout.buildDirectory.dir("reports/mutation")
   inputs.dir(sources)
-  inputs.dir("migrations")
+  inputs.dir("../../specs/database/migrations")
   outputs.dir(report)
 
   javaLauncher = javaToolchains.launcherFor(java.toolchain)

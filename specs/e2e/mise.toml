@@ -8,7 +8,7 @@ depends = ["install"]
 run = "pnpm exec tsrs"
 
 [tasks.test]
-description = "受け入れ基準を、apps/prototype の画面で確かめる"
+description = "受け入れ基準を、specs/prototype の画面で確かめる"
 depends = ["install", "install-browser"]
 # macOS では、Firefox が ~/Library にフォルダを作ろうとして拒否され、起動できない。
 # ブラウザーにだけ空のホームを見せて、ふだん使う Firefox のデータにも触れないようにする
@@ -65,7 +65,7 @@ findings=$(
   inspect pnpm exec oxfmt --check .
 )
 [ -z "$findings" ] && exit 0
-echo "全件は mise run //apps/e2e:check を見る"
+echo "全件は mise run //specs/e2e:check を見る"
 printf '%s\n' "$findings"
 exit 1
 '''

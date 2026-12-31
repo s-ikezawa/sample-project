@@ -1,0 +1,40 @@
+[tools]
+# 公開から6か月を過ぎた版は配布元から消えて、入れられなくなる。その前に上げる
+atlas-community = "1.4.0"
+"github:sbdchd/squawk" = "2.77.0"
+
+# 表を作れる利用者で適用する。API サーバーの起動時には適用しない
+[tasks.migrate]
+description = "手元の PostgreSQL に、migrations を適用する"
+run = "mise run --quiet apply --url 'postgres://app@127.0.0.1:5432/app?sslmode=disable'"
+
+# apps/api-server のテストも、接続先（--url）を渡して呼び出す
+[tasks.apply]
+hide = true
+run = "atlas migrate apply --dir file://migrations"
+
+[tasks.new]
+description = "空のマイグレーションを作る（名前を渡す）"
+run = "atlas migrate new --dir file://migrations"
+
+[tasks.hash]
+description = "マイグレーションを書いたあとに、一覧（atlas.sum）を更新する"
+run = "atlas migrate hash --dir file://migrations"
+
+# コミット時、push の前、Claude Code が作業を終えるとき（ルートの hk.pkl）と、CI が呼び出す。設定は .squawk.toml
+[tasks.check]
+description = "マイグレーションに、表や列の削除、長いロックなどの危険な変更がないかを検査する"
+run = """
+status=0
+atlas migrate validate --dir file://migrations || status=1
+for file in migrations/*.sql; do
+  # create index concurrently などのために、トランザクションの外で適用するファイル
+  outside=
+  ! grep -q '^-- atlas:txmode none$' "$file" || outside=--no-assume-in-transaction
+  findings=$(squawk --reporter gcc $outside "$file") || status=1
+  # この形の行と列は0から数えるので、1を足して、エディターと同じ数え方にする
+  [ -z "$findings" ] || printf '%s\\n' "$findings" | awk -F: -v OFS=: '$2 ~ /^[0-9]+$/ && $3 ~ /^[0-9]+$/ { $2++; $3++ } 1'
+done
+[ $status -eq 0 ] || echo '規則ごとの直し方は https://squawkhq.com/docs/rules を見る。直したら mise run //specs/database:hash を実行する'
+exit $status
+"""
