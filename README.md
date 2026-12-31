@@ -49,6 +49,7 @@ PostgreSQL、Keycloak、Mailpit だけを使うときは、`docker compose up` �
 
 - [`specs/prototype`](specs/prototype/README.md): 画面と仕様を話し合うためのプロトタイプ（HTML / CSS / JavaScript）
 - [`specs/e2e`](specs/e2e/README.md): 画面の仕様と、そのテスト（Playwright）
+- [`specs/api`](specs/api/README.md): API の仕様（TypeSpec）
 - [`specs/database`](specs/database/README.md): 表の仕様（PostgreSQL のマイグレーション）
 
 `apps` は、仕様をもとに作るものです。

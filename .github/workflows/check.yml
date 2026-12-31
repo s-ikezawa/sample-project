@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # main 向けの PR では push の前（hk.pkl の pre-push）と同じ検査、ほかでは全アプリの検査。e2e のテストは動かさない
+  # main 向けの PR では push の前（hk.pkl の pre-push）と同じ検査、ほかではすべての検査。e2e のテストは動かさない
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -27,7 +27,7 @@ jobs:
       - run: ./checks/files.sh
       # PR ではマージ先、main では1つ前のコミットと比べる
       - run: ./checks/migrations.sh HEAD^1
-      # main 向けの PR では変更したアプリだけ、ほかでは全アプリを検査する。
+      # main 向けの PR では変更したフォルダと、それを使うフォルダだけ、ほかではすべてを検査する。
       # check はマージに必須なので、ジョブやワークフローごとは省かず、下のステップだけを省く
       - id: apps
         env:

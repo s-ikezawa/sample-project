@@ -21,7 +21,18 @@ run = "atlas migrate new --dir file://migrations"
 description = "マイグレーションを書いたあとに、一覧（atlas.sum）を更新する"
 run = "atlas migrate hash --dir file://migrations"
 
-# コミット時、push の前、Claude Code が作業を終えるとき（ルートの hk.pkl）と、CI が呼び出す。設定は .squawk.toml
+# Claude Code が作業を終えるとき（ルートの hk.pkl）に呼び出す。
+# hk が Claude に返す文は長いと切れるので、案内を先に出す
+[tasks.check-for-agent]
+hide = true
+run = """
+findings=$(mise run --quiet check 2>&1) && exit 0
+echo '直したら mise run //specs/database:hash を実行する。全件は mise run //specs/database:check を見る'
+printf '%s\\n' "$findings"
+exit 1
+"""
+
+# コミット時と push の前（ルートの hk.pkl）、CI が呼び出す。設定は .squawk.toml
 [tasks.check]
 description = "マイグレーションに、表や列の削除、長いロックなどの危険な変更がないかを検査する"
 run = """
