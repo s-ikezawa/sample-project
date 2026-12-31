@@ -10,7 +10,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 // 前後の空白（全角も）を除いてから、HTML の標準の判定式（input の type="email" と同じもの）で判定する。
-// ただし、日本語のドメインは、xn-- で始まる表記も含めて断る。長さは254文字まで。
+// 除く空白は、JavaScript の trim() が除く文字と同じ。
+// ただし、日本語のドメインは、xn-- で始まる表記も含めて断る。@ の後ろの全角の文字も、半角に直さずに断る。
+// 長さは254文字まで。
 // API も、画面を通さずに直接呼ばれたときのために、前後の空白を除くことも含めて、同じ判定をする
 const ACCEPTED: { email: string; form: string; shown?: string }[] = [
   { email: "taro@example.com", form: "基本の形" },
@@ -45,6 +47,8 @@ const REJECTED = [
   { email: "taro@example-.com", form: "@ の後ろの区切りが - で終わる" },
   { email: "taro@XN--r8jz45g.jp", form: "日本語のドメインを英数字に変えたもの（大文字）" },
   { email: "taro@mail.xn--r8jz45g.jp", form: "途中の区切りが xn-- で始まる" },
+  { email: "taro@ｅxample.com", form: "@ の後ろに全角の英字がある" },
+  { email: "taro@example。com", form: "@ の後ろに 。 がある" },
 ];
 
 for (const { email, form, shown = email } of ACCEPTED) {
@@ -59,6 +63,25 @@ for (const { email, form } of REJECTED) {
     await expectRejected(page, email);
   });
 }
+
+// 目に見えない文字なので、番号で書く
+const INVISIBLE_SPACES = [
+  { space: "\u00A0", name: "前後の改行しない空白（U+00A0）も除く" },
+  { space: "\uFEFF", name: "前後の BOM（U+FEFF）も除く" },
+  { space: "\t", name: "前後のタブも除く" },
+  { space: "\u2003", name: "前後の幅の広い空白（U+2003）も除く" },
+];
+
+for (const { space, name } of INVISIBLE_SPACES) {
+  test(`受け付ける形: ${name}`, async ({ page }) => {
+    await submit(page, `${space}taro@example.com${space}`);
+    await expectGuide(page, "taro@example.com");
+  });
+}
+
+test("受け付けない形: 前後にゼロ幅スペース（U+200B）がある", async ({ page }) => {
+  await expectRejected(page, "\u200Btaro@example.com\u200B");
+});
 
 function emailOfLength(length: number): string {
   const start = `${"a".repeat(64)}@${"b".repeat(63)}.${"c".repeat(63)}.`;

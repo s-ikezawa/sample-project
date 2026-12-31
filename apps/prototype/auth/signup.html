@@ -15,7 +15,8 @@
         <p id="failed" class="error" role="alert" hidden>送信できませんでした。もう一度お試しください</p>
         <form id="form" novalidate>
           <label for="email">メールアドレス</label>
-          <input id="email" type="email" autocomplete="email" aria-describedby="email-error" />
+          <!-- type="email" にすると、Chrome が @ の後ろの全角の文字を半角に書き換えるので、使わない -->
+          <input id="email" type="text" inputmode="email" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="email-error" />
           <p id="email-error" class="error" role="alert" hidden>メールアドレスを正しく入力してください</p>
 
           <button id="submit" type="submit">確認メールを送る</button>
@@ -30,6 +31,7 @@
       <ul>
         <li>入力するのはメールアドレスだけで、パスワードは求めない</li>
         <li>開いたときは、エラーは表示されていない</li>
+        <li>入力欄では、メール用のキーボードと自動入力が使え、先頭の大文字化、自動修正、スペルチェックは働かない</li>
         <li>メールアドレスを送ると、確認メールの案内に進み、入力したメールアドレスが表示される</li>
         <li>登録済みのメールアドレスを送っても、未登録のときと同じ文言の案内が表示される</li>
         <li>登録済みのメールアドレスで新規登録をしても、前と同じパスワードでログインできる</li>
@@ -56,6 +58,10 @@
         <li>受け付ける形: 「taro@example」@ の後ろに . がない</li>
         <li>受け付ける形: 「  taro@example.com  」前後の空白は除く</li>
         <li>受け付ける形: 「　taro@example.com　」前後の全角の空白も除く</li>
+        <li>受け付ける形: 前後の改行しない空白（U+00A0）も除く</li>
+        <li>受け付ける形: 前後の BOM（U+FEFF）も除く</li>
+        <li>受け付ける形: 前後のタブも除く</li>
+        <li>受け付ける形: 前後の幅の広い空白（U+2003）も除く</li>
         <li>受け付ける形: 「o'neil_x/y@example.com」@ の前に ' や / などの記号がある</li>
         <li>受け付けない形: 「   」空白だけ</li>
         <li>受け付けない形: 「taro」@ がない</li>
@@ -76,7 +82,10 @@
         <li>受け付けない形: 「taro@example-.com」@ の後ろの区切りが - で終わる</li>
         <li>受け付けない形: 「taro@XN--r8jz45g.jp」日本語のドメインを英数字に変えたもの（大文字）</li>
         <li>受け付けない形: 「taro@mail.xn--r8jz45g.jp」途中の区切りが xn-- で始まる</li>
+        <li>受け付けない形: 「taro@ｅxample.com」@ の後ろに全角の英字がある</li>
+        <li>受け付けない形: 「taro@example。com」@ の後ろに 。 がある</li>
         <li>受け付ける形: 254文字</li>
+        <li>受け付けない形: 前後にゼロ幅スペース（U+200B）がある</li>
         <li>受け付けない形: 255文字</li>
         <li>受け付けない形: @ の後ろの区切りが64文字</li>
       </ul>
@@ -160,10 +169,10 @@
       </section>
       <section>
         <h4><span class="status">合意</span> メールアドレスの形</h4>
-        <p>前後の空白（全角も）を除いてから、HTML の標準の判定式（input の type="email" と同じもの）で判定する。日本語のドメインは、xn-- で始まる表記も含めて断る。長さは254文字まで。画面と API で同じ判定にする。例は、上の「メールアドレスの形」の一覧。</p>
+        <p>前後の空白（全角も）を除いてから、HTML の標準の判定式（input の type="email" と同じもの）で判定する。除く空白は、JavaScript の trim() が除く文字と同じ。言語によって標準の trim が除く文字は違うので、API でも同じ範囲になるように作る。日本語のドメインは、xn-- で始まる表記も含めて断る。@ の後ろの全角の文字も、半角に直さずに断る。入力欄は、ブラウザーが値を書き換えないように type="email" にせず、メール用のキーボードと自動入力を指定し、先頭の大文字化、自動修正、スペルチェックは止める。長さは254文字まで。画面と API で同じ判定にする。例は、上の「メールアドレスの形」の一覧。</p>
         <details>
           <summary>理由と参考</summary>
-          <p>理由: 使えないメールアドレスには確認メールが届かないので、形を厳しく見なくても登録は進まないため。日本語入力のまま、全角の空白を打ってしまうことがあるので、半角と同じように除く。日本語のドメインは、Chrome では xn-- に変わり、Safari では断られ、Firefox ではそのまま受け付けられるので、断ってそろえる（2026-12-31 に確認）。判定も、ブラウザーに任せず自分で書く。</p>
+          <p>理由: 使えないメールアドレスには確認メールが届かないので、形を厳しく見なくても登録は進まないため。日本語入力のまま、全角の空白を打ってしまうことがあるので、半角と同じように除く。コピーで混ざる改行しない空白なども、断られると原因に気づけないので除く。ゼロ幅スペース（U+200B）は、trim() が除かないので断る。日本語のドメインは、Chrome では xn-- に変わり、Safari では断られ、Firefox ではそのまま受け付けられるので、断ってそろえる（2026-12-31 に確認）。判定も、ブラウザーに任せず自分で書く。</p>
           <p>参考: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html">OWASP Email Validation and Verification Cheat Sheet</a> は、幅広い形を受け付け、明らかに誤った形だけを断るよう勧めている（2026-12-31 確認）。</p>
           <p>参考と違う点: 同じ文書は、自作の正規表現ではなく実績のあるライブラリーを使うことと、日本語などのドメインは英数字の表記に変えて比べることも勧めている。私たちは、HTML の標準の判定式をそのまま使い、日本語のドメインは断る。</p>
         </details>
@@ -223,7 +232,6 @@
 
       document.getElementById("form").addEventListener("submit", (event) => {
         event.preventDefault();
-        // type="email" は、半角の空白しか除かない
         const sent = email.value.trim();
         const emailOk = isEmail(sent);
         document.getElementById("email-error").hidden = emailOk;
