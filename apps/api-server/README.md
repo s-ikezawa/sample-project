@@ -1,6 +1,6 @@
 # api-server
 
-Kotlin と Ktor の API サーバーです。データは PostgreSQL に保存します。
+Kotlin と Ktor の API サーバーです。データは PostgreSQL に保存します。表の仕様は [`specs/database`](../../specs/database/README.md) にあります。
 
 ## セットアップ
 
@@ -31,10 +31,6 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 | ミューテーションテスト | `mise run mutation` | `mise run //apps/api-server:mutation` |
 | lint | `mise run lint` | `mise run //apps/api-server:lint` |
 | 重複の検査だけ | `mise run duplicates` | `mise run //apps/api-server:duplicates` |
-| 空のマイグレーションを作る | `mise run new-migration add_order_note` | `mise run //apps/api-server:new-migration add_order_note` |
-| マイグレーションの一覧を更新する | `mise run migration-hash` | `mise run //apps/api-server:migration-hash` |
-| マイグレーションの検査だけ | `mise run migration-lint` | `mise run //apps/api-server:migration-lint` |
-| 手元の PostgreSQL にマイグレーションを適用する | `mise run migrate` | `mise run //apps/api-server:migrate` |
 | 整形 | `mise run format` | `mise run //apps/api-server:format` |
 | 整形の検査 | `mise run format-check` | `mise run //apps/api-server:format-check` |
 
@@ -43,18 +39,6 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 コミットのときに、変更した Kotlin のファイルが整形されているかを [ktlint](https://github.com/ktlint/ktlint) が検査します。止まったら「整形」を実行してください。コメントや KDoc の指摘は自動では直らないので、手で直します。
 
 push の前には、すべての検査が動きます。1つでも失敗すると push が止まります。CI でも同じ検査をします。
-
-## 表を変えるとき
-
-1. `new-migration` で `migrations` に空のファイルを作り、SQL を書きます。
-2. `migration-hash` で、一覧の `atlas.sum` を更新します。
-3. `migration-lint` で、表や列の削除、長いロックなどの危険な変更がないかを確かめます（[Squawk](https://squawkhq.com/)）。`delete` や `truncate` でデータを消す SQL は見つけません。
-
-`main` に入ったマイグレーションは変えられません。直すときも、新しいものを足します。
-
-適用には [Atlas](https://atlasgo.io/) の無料版を使います。公開から6か月を過ぎた版は配布元から消えて入れられなくなるので、`mise.toml` の版を定期的に上げてください。
-
-表を作るのは管理用の利用者（手元では `app`）です。API サーバーは、データの読み書きだけができる `api_server` でつなぎます。
 
 ## コードの書き方
 

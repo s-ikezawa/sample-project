@@ -41,7 +41,7 @@ processes:
 
   migrate:
     description: アプリの PostgreSQL に、足りないマイグレーションを適用する
-    command: mise run //apps/api-server:migrate
+    command: mise run //specs/database:migrate
     depends_on:
       services:
         condition: process_healthy

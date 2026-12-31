@@ -2,7 +2,7 @@
 
 合意した受け入れ基準を、[Playwright](https://playwright.dev/) で画面を動かして確かめるテストです。
 
-今は [`apps/prototype`](../prototype/README.md) の画面を直接開いて確かめます。`apps/web` に同じ画面ができたら、同じテストを `apps/web` でも動かします。
+今は [`specs/prototype`](../prototype/README.md) の画面を直接開いて確かめます。`apps/web` に同じ画面ができたら、同じテストを `apps/web` でも動かします。
 
 ## セットアップ
 
@@ -21,14 +21,14 @@ mise install
 
 | 操作 | このフォルダから | リポジトリのルートから |
 |---|---|---|
-| テスト | `mise run test` | `mise run //apps/e2e:test` |
-| コードの検査（型、lint、整形） | `mise run check` | `mise run //apps/e2e:check` |
-| 型の検査 | `mise run typecheck` | `mise run //apps/e2e:typecheck` |
-| lint | `mise run lint` | `mise run //apps/e2e:lint` |
-| 整形 | `mise run format` | `mise run //apps/e2e:format` |
-| 整形の検査 | `mise run format-check` | `mise run //apps/e2e:format-check` |
+| テスト | `mise run test` | `mise run //specs/e2e:test` |
+| コードの検査（型、lint、整形） | `mise run check` | `mise run //specs/e2e:check` |
+| 型の検査 | `mise run typecheck` | `mise run //specs/e2e:typecheck` |
+| lint | `mise run lint` | `mise run //specs/e2e:lint` |
+| 整形 | `mise run format` | `mise run //specs/e2e:format` |
+| 整形の検査 | `mise run format-check` | `mise run //specs/e2e:format-check` |
 
-テストは時間がかかるので、CI では動かしません。`apps/e2e` を変えたときに、push の前に動きます。ほかのときは、上のコマンドで動かしてください。`apps/prototype` だけを変えたときに動かないのは、プロトタイプは、合意した仕様より先に変わってよいためです。コードの検査は CI でも動きます。
+テストは時間がかかるので、CI では動かしません。`specs/e2e` を変えたときに、push の前に動きます。ほかのときは、上のコマンドで動かしてください。`specs/prototype` だけを変えたときに動かないのは、プロトタイプは、合意した仕様より先に変わってよいためです。コードの検査は CI でも動きます。
 
 ## どこで何を確かめるか
 
@@ -36,7 +36,7 @@ e2e は、画面の仕様書です。画面の仕様は、`apps/web` ができ�
 
 基準ごとに、次の2つを問います。両方が「はい」なら、両方に書きます。
 
-1. 画面を操作するか、画面と API のやり取りを見れば、確かめられるか → `apps/e2e`
+1. 画面を操作するか、画面と API のやり取りを見れば、確かめられるか → `specs/e2e`
    - 例: 送ると案内に進む。どの形のメールアドレスを受け付けるか。続けて押しても1回だけ送る
 2. 画面から確かめられないか、画面を通さずに API を直接呼ばれても守ることか → `apps/api-server`
    - 例: だれにどのメールを送るか。登録済みでも同じ応答を返す。形が正しくないメールアドレスを断る

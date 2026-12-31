@@ -6,7 +6,7 @@
 set -eu
 export LC_ALL=C
 cd "$(dirname "$0")/.."
-folder=apps/api-server/migrations
+folder=specs/database/migrations
 status=0
 
 report() {
@@ -20,7 +20,7 @@ report 'main にあるマイグレーションは、変更も削除もできま�
 
 added=$(git -c core.quotePath=false diff --name-only --no-renames --diff-filter=A "$1...HEAD" -- "$folder/*.sql")
 found=$(printf '%s\n' "$added" | grep -vE "^($folder/[0-9]{14}_[a-z0-9_]+\.sql)?\$" || true)
-report 'マイグレーションの名前は、mise run //apps/api-server:new-migration <英小文字の名前> で付けてください' "$found"
+report 'マイグレーションの名前は、mise run //specs/database:new <英小文字の名前> で付けてください' "$found"
 
 # 分岐したあとに main へ入ったものとも比べる
 existing=$(git -c core.quotePath=false ls-tree --name-only "$1" "$folder/")
@@ -29,11 +29,11 @@ found=$(printf '%s\n' "$added" | while IFS= read -r file; do
   [ -z "$file" ] || [ -z "$last" ] || [ "$(printf '%s\n%s\n' "$file" "$last" | sort | tail -n 1)" != "$last" ] ||
     printf '%s\n' "$file"
 done)
-report "main の最後のマイグレーション（$last）より前に並んでいます。新しい日時の名前に変えて、migration-hash を実行してください" "$found"
+report "main の最後のマイグレーション（$last）より前に並んでいます。新しい日時の名前に変えて、mise run //specs/database:hash を実行してください" "$found"
 
 # Atlas は番号だけで適用済みかを決めるので、同じ番号の片方が適用されない
 all=$(git -c core.quotePath=false ls-tree --name-only HEAD "$folder/")
 found=$(printf '%s\n%s\n' "$existing" "$all" | sort -u | sed -nE "s#^$folder/([0-9]{14})_.*\.sql\$#\1#p" | uniq -d)
-report '同じ番号のマイグレーションがあります。新しい日時の名前に変えて、migration-hash を実行してください' "$found"
+report '同じ番号のマイグレーションがあります。新しい日時の名前に変えて、mise run //specs/database:hash を実行してください' "$found"
 
 exit "$status"

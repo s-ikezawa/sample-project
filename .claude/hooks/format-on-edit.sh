@@ -20,13 +20,15 @@ path=$(git -C "$directory" rev-parse --show-prefix)$(basename "$file")
 root=$(git -C "$directory" rev-parse --show-toplevel)
 
 case "$path" in
-  apps/*/*) ;;
+  # プロトタイプは整形しない
+  specs/prototype/*) exit 0 ;;
+  apps/*/* | specs/*/*) ;;
   *) exit 0 ;;
 esac
-path=${path#apps/}
-cd "$root/apps/${path%%/*}" || exit 2
+inside=${path#*/*/}
+cd "$root/${path%"/$inside"}" || exit 2
 
-output=$(mise run --quiet format-files "${path#*/}" 2>&1) && exit 0
+output=$(mise run --quiet format-files "$inside" 2>&1) && exit 0
 findings=$(printf '%s\n' "$output" | grep -E '\.(kts?|tsx?):[0-9]+:[0-9]+:' | sort -u)
 printf '%s\n' "${findings:-$output}" >&2
 exit 2

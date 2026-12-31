@@ -81,7 +81,7 @@ services:
       retries: 15
 
 configs:
-  # API サーバーがつなぐ利用者。できることは apps/api-server/migrations で決める。データが空のときだけ作られる
+  # API サーバーがつなぐ利用者。できることは specs/database/migrations で決める。データが空のときだけ作られる
   api-server-role:
     content: create role api_server login
 
