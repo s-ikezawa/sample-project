@@ -17,7 +17,7 @@ mise install --monorepo
 
 ## 手元で動かす
 
-Docker と Docker Compose が必要です。Docker を起動してから、リポジトリのルートで次を実行すると、開発に使うものがすべて起動します。
+Docker と Docker Compose が必要です。Docker を起動してから、リポジトリのルートで次を実行すると、開発に使うものがすべて起動し、アプリの表も用意されます。
 
 ```sh
 mise exec -- process-compose up
@@ -27,7 +27,7 @@ mise exec -- process-compose up
 |---|---|---|
 | 画面（`apps/web`） | <http://127.0.0.1:5173> | |
 | API サーバー（`apps/api-server`） | <http://127.0.0.1:8080> | |
-| PostgreSQL（アプリのデータ） | `127.0.0.1:5432`、データベースは `app` | `app` / `app` |
+| PostgreSQL（アプリのデータ） | `127.0.0.1:5432`、データベースは `app` | `app`（API サーバーは `api_server`）。パスワードはなし |
 | Keycloak（ユーザーの保存と認証） | <http://127.0.0.1:8081> | 下の説明を見て、各自で決める |
 | Mailpit（送ったメールが、外に出ずにここに届く） | <http://127.0.0.1:8025>、SMTP は 1025 番 | |
 
@@ -36,6 +36,8 @@ mise exec -- process-compose up
 終わるときは F10 を押し、確認で Enter を押します。PostgreSQL と Keycloak のデータは、次に起動したときも残っています。すべて消して最初からやり直すときは、`docker compose down --volumes` を実行します。
 
 Keycloak の管理画面を使うときは、最初の起動の前に、リポジトリのルートに `.env` を作り、`KC_BOOTSTRAP_ADMIN_USERNAME` と `KC_BOOTSTRAP_ADMIN_PASSWORD` の値を書きます（`.env` は Git に入りません）。管理者は、Keycloak のデータが空のときだけ作られます。あとから足すときは、データをすべて消してから起動し直します。
+
+マイグレーションか API サーバーが「role "api_server" does not exist」やパスワードのエラーで失敗するときは、PostgreSQL のデータが、今の設定より前に作られたものです。`docker compose down --volumes` で消してから起動してください。
 
 PostgreSQL、Keycloak、Mailpit だけを使うときは、`docker compose up` で起動します。
 

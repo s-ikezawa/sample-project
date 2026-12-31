@@ -8,6 +8,9 @@ import io.ktor.http.Parameters
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 import io.ktor.server.routing.put
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import usecase.PlaceOrder
 import usecase.PlaceOrderResult
 
@@ -19,12 +22,17 @@ import usecase.PlaceOrderResult
  * 同じ内容の再送には 201 を返す。本文は空で、400 の理由は返さない。
  *
  * 数量は `1` のような半角の10進数だけを受け取り、`+1` や `01` は 400 にする。
+ *
+ * @param placeOrder 注文を受け付けるユースケース
+ * @param dispatcher [placeOrder] を動かす場所。DB の応答を待つ間、ほかのリクエストを止めないように分ける
  */
 fun Route.orderRoutes(
   placeOrder: PlaceOrder,
+  dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
   put(path = "/orders/{number}") {
-    call.respond(status = place(placeOrder = placeOrder, parameters = call.parameters), message = "")
+    val status = withContext(context = dispatcher) { place(placeOrder = placeOrder, parameters = call.parameters) }
+    call.respond(status = status, message = "")
   }
 }
 

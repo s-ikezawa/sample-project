@@ -10,8 +10,12 @@ import io.ktor.client.request.put
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.server.testing.runTestApplication
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import usecase.OrderRepository
 import usecase.PlaceOrder
+import java.util.concurrent.Executors
 
 class OrderRoutesTest :
   FunSpec({
@@ -53,6 +57,23 @@ class OrderRoutesTest :
         }
       }
 
+      test("保存の間、ほかのリクエストを止めないように、保存は渡された dispatcher で行う") {
+        val threads = mutableListOf<Thread>()
+        val savedOn = mutableListOf<Thread>()
+        val executor = Executors.newSingleThreadExecutor { task -> Thread(task).also { threads += it } }
+        executor.asCoroutineDispatcher().use { dispatcher ->
+          runTestApplication {
+            orderApplication(dispatcher = dispatcher) {
+              savedOn += Thread.currentThread()
+              null
+            }
+
+            client.put(urlString = "/orders/A-0001?quantity=1").status shouldBe HttpStatusCode.Created
+          }
+        }
+        savedOn shouldBe threads
+      }
+
       val badRequests = mapOf(
         "番号の書式が違う" to "a-1?quantity=1",
         "数量がない" to "A-0001",
@@ -80,6 +101,7 @@ class OrderRoutesTest :
   })
 
 private fun ApplicationTestBuilder.orderApplication(
+  dispatcher: CoroutineDispatcher = Dispatchers.IO,
   addIfAbsent: (Order) -> Order?,
 ) {
   val orders = object : OrderRepository {
@@ -87,5 +109,5 @@ private fun ApplicationTestBuilder.orderApplication(
       order: Order,
     ): Order? = addIfAbsent(order)
   }
-  routing { orderRoutes(placeOrder = PlaceOrder(orders = orders)) }
+  routing { orderRoutes(placeOrder = PlaceOrder(orders = orders), dispatcher = dispatcher) }
 }

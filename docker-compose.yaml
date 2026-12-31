@@ -1,19 +1,23 @@
-# 手元の開発で使うサービス。パスワードは手元だけのもので、どれも 127.0.0.1 からしかつながらない
+# 手元の開発で使うサービス。どれも 127.0.0.1 からしかつながらない
 name: sample-project
 
 services:
-  # アプリのデータ。流出しても個人が分からないように、メールアドレスなどの個人情報は入れない
+  # アプリのデータ。流出しても個人が分からないように、メールアドレスなどの個人情報は入れない。
+  # 手元だけで使うので、パスワードは付けない
   postgres:
     image: postgres:18.7
     environment:
       POSTGRES_USER: app
-      POSTGRES_PASSWORD: app
+      POSTGRES_HOST_AUTH_METHOD: trust
       POSTGRES_DB: app
     ports:
       - 127.0.0.1:5432:5432
     volumes:
       # 18 から、置き場所が /var/lib/postgresql/data ではなくなった
       - postgres:/var/lib/postgresql
+    configs:
+      - source: api-server-role
+        target: /docker-entrypoint-initdb.d/api-server-role.sql
     healthcheck:
       # 最初の準備の間だけ動く仮のサーバーは TCP で受け付けないので、-h を付けて区別する
       test: pg_isready -h 127.0.0.1 -U app
@@ -75,6 +79,11 @@ services:
       test: /mailpit readyz
       interval: 2s
       retries: 15
+
+configs:
+  # API サーバーがつなぐ利用者。できることは apps/api-server/migrations で決める。データが空のときだけ作られる
+  api-server-role:
+    content: create role api_server login
 
 networks:
   keycloak-database:

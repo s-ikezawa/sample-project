@@ -1,11 +1,45 @@
 [tools]
+# 公開から6か月を過ぎた版は配布元から消えて、入れられなくなる。その前に上げる
+atlas-community = "1.4.0"
+"github:sbdchd/squawk" = "2.77.0"
 java = "temurin-27.0.1.1+4"
 jscpd = "5.5.0"
 ktlint = "2.0.0"
 
 [tasks.dev]
-description = "API サーバーを起動する"
+description = "API サーバーを起動する（先に PostgreSQL の起動と migrate が要る）"
+# 手元の PostgreSQL（ルートの docker-compose.yaml）につなぐ。データの読み書きだけができる利用者を使う。
+# 手元ではパスワードを付けていないので、空にする
+env = { DATABASE_URL = "jdbc:postgresql://127.0.0.1:5432/app", DATABASE_USER = "api_server", DATABASE_PASSWORD = "" }
 run = "./gradlew run"
+
+# 表を作れる利用者で適用する。API サーバーの起動時には適用しない
+[tasks.migrate]
+description = "手元の PostgreSQL に、migrations を適用する"
+run = "atlas migrate apply --dir file://migrations --url 'postgres://app@127.0.0.1:5432/app?sslmode=disable'"
+
+[tasks.new-migration]
+description = "空のマイグレーションを作る（名前を渡す）"
+run = "atlas migrate new --dir file://migrations"
+
+[tasks.migration-hash]
+description = "マイグレーションを書いたあとに、一覧（atlas.sum）を更新する"
+run = "atlas migrate hash --dir file://migrations"
+
+# 設定は .squawk.toml
+[tasks.migration-lint]
+description = "マイグレーションに、表や列の削除、長いロックなどの危険な変更がないかを検査する"
+run = """
+status=0
+atlas migrate validate --dir file://migrations || status=1
+for file in migrations/*.sql; do
+  # create index concurrently などのために、トランザクションの外で適用するファイル
+  outside=
+  ! grep -q '^-- atlas:txmode none$' "$file" || outside=--no-assume-in-transaction
+  squawk --reporter gcc $outside "$file" || status=1
+done
+exit $status
+"""
 
 [tasks.build]
 description = "ビルド、テスト、ミューテーションテスト、lint を実行する"
@@ -14,6 +48,7 @@ run = """
 build() {
   status=0
   mise run duplicates || status=1
+  mise run migration-lint || status=1
   ./gradlew build "$@" || status=1
   [ $status -eq 0 ] || cat config/how-to-fix-lint.txt >&2
   return $status
@@ -31,11 +66,12 @@ description = "ミューテーションテスト（製品コードをわざと�
 run = "./gradlew mutationTest"
 
 [tasks.lint]
-description = "コードの問題（detekt）と重複（jscpd）を検査する"
+description = "コードの問題（detekt）、重複（jscpd）、マイグレーション（Squawk）を検査する"
 run = """
 lint() {
   status=0
   mise run duplicates || status=1
+  mise run migration-lint || status=1
   ./gradlew --continue detektMain detektTest "$@" || status=1
   [ $status -eq 0 ] || cat config/how-to-fix-lint.txt >&2
   return $status
@@ -69,6 +105,7 @@ run = """
 check() {
   status=0
   mise run duplicates || status=1
+  mise run migration-lint || status=1
   ./gradlew --continue check ktlintCheck "$@" || status=1
   [ $status -eq 0 ] || cat config/how-to-fix-lint.txt >&2
   return $status
@@ -84,7 +121,7 @@ run = '''
 findings=$(
   inspect() {
     output=$("$@" 2>&1) && return
-    lines=$(printf '%s\n' "$output" | grep -E '\.kts?(:[0-9]+:[0-9]+| \[[0-9]+:)' | sed -e 's#file://##' -e "s#$PWD/##" -e 's#^e: ##' | sort -u)
+    lines=$(printf '%s\n' "$output" | grep -E '\.(kts?|sql)(:[0-9]+:[0-9]+| \[[0-9]+:)' | sed -e 's#file://##' -e "s#$PWD/##" -e 's#^e: ##' | sort -u)
     [ -n "$lines" ] || lines=$(printf '%s\n' "$output" | tail -n 8)
     [ -n "$lines" ] || lines="失敗しましたが、出力がありません: $*"
     printf '%s\n' "$lines"
@@ -92,6 +129,7 @@ findings=$(
   inspect ./gradlew --quiet --continue detektMain detektTest
   inspect mise run --quiet format-check
   inspect mise run --quiet duplicates
+  inspect mise run --quiet migration-lint
 )
 [ -z "$findings" ] && exit 0
 echo "全件は mise run //apps/api-server:check、直し方は apps/api-server/config/how-to-fix-lint.txt を見る"

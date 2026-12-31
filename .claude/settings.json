@@ -12,6 +12,7 @@
       "Edit(/hk.pkl)",
       "Edit(/mise.toml)",
       "Edit(/apps/api-server/.jscpd.json)",
+      "Edit(/apps/api-server/.squawk.toml)",
       "Edit(/apps/api-server/build.gradle.kts)",
       "Edit(/apps/api-server/gradle.properties)",
       "Edit(/apps/api-server/gradle/**)",

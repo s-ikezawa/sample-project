@@ -18,20 +18,25 @@
 | 全アプリのテスト | `mise run '//...:test'` |
 | 全アプリのすべての検査（push の前と main 向けの PR の CI では、変更したアプリだけが動く。`apps` の外を変えたら全アプリ） | `mise run '//...:check'` |
 | 置いてよいファイルと、検査を外す書き方の検査（push の前にも動く。CI と同じ） | `./checks/files.sh` |
+| `main` にあるマイグレーションを変えていないかの検査（コミットしたものだけが対象。push の前にも動く） | `./checks/migrations.sh origin/main` |
 | 機密情報の検査（履歴全体。CI と同じ） | `mise exec -- betterleaks git . --include=merges --redact --no-banner` |
 
 ## apps/api-server
 
 | 操作 | コマンド |
 |---|---|
-| 起動（`http://127.0.0.1:8080`。止めるまで終了しない） | `mise run //apps/api-server:dev` |
+| 起動（`http://127.0.0.1:8080`。止めるまで終了しない。先に PostgreSQL の起動と、下の `migrate` が要る） | `mise run //apps/api-server:dev` |
 | ビルド、テスト、ミューテーションテスト、lint | `mise run //apps/api-server:build` |
 | すべての検査（ビルド、テスト、ミューテーションテスト、lint、整形） | `mise run //apps/api-server:check` |
-| テスト | `mise run //apps/api-server:test` |
+| テスト（Docker が要る） | `mise run //apps/api-server:test` |
 | 一部のテストだけ（クラスの単位で指定する。`context` や `test` まで絞ると失敗する） | `mise run //apps/api-server:test --tests MainTest` |
 | ミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる） | `mise run //apps/api-server:mutation` |
-| lint（問題と複雑度は detekt、重複は jscpd） | `mise run //apps/api-server:lint` |
+| lint（問題と複雑度は detekt、重複は jscpd、マイグレーションは Squawk） | `mise run //apps/api-server:lint` |
 | 重複の検査だけ（コミット時にも動く） | `mise run //apps/api-server:duplicates` |
+| 空のマイグレーションを作る | `mise run //apps/api-server:new-migration add_order_note` |
+| マイグレーションの一覧（`atlas.sum`）を更新する（SQL を書いたら、必ず実行する） | `mise run //apps/api-server:migration-hash` |
+| マイグレーションの検査だけ（コミット時にも動く） | `mise run //apps/api-server:migration-lint` |
+| 手元の PostgreSQL にマイグレーションを適用する | `mise run //apps/api-server:migrate` |
 | 整形 | `mise run //apps/api-server:format` |
 | 整形の検査（書き換えない。コミット時にも動く） | `mise run //apps/api-server:format-check` |
 

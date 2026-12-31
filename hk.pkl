@@ -25,6 +25,12 @@ hooks {
         check = "mise run duplicates"
       }
 
+      ["api-server-migrations"] {
+        dir = "apps/api-server"
+        glob = List("migrations/*", ".squawk.toml")
+        check = "mise run migration-lint"
+      }
+
       // 速いので、変えていないファイルも含めて検査する
       ["e2e-lint"] {
         dir = "apps/e2e"
@@ -69,6 +75,10 @@ hooks {
         check = "./checks/files.sh"
       }
 
+      ["migrations"] {
+        check = "./checks/migrations.sh origin/main"
+      }
+
       // 変更したアプリだけを検査する。hk の glob で絞ると、ファイルを消すだけの変更を見落とすので使わない
       ["apps-check"] {
         check = """
@@ -101,7 +111,9 @@ hooks {
           "apps/api-server/**/*.kts",
           "apps/api-server/**/.editorconfig",
           "apps/api-server/.jscpd.json",
+          "apps/api-server/.squawk.toml",
           "apps/api-server/config/**",
+          "apps/api-server/migrations/**",
           "apps/api-server/mise.toml"
         )
         // hk agent stop-hook は、影響を宣言したコマンドだけを動かす。書き込む先は Git の管理外の build などだけ
