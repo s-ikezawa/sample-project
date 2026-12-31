@@ -4,7 +4,29 @@ version: "0.5"
 processes:
   services:
     description: PostgreSQL、Keycloak、Mailpit（docker-compose.yaml）
-    command: docker compose up
+    # 番号が使用中でも、Docker によっては起動が成功し、別のプログラムにつながってしまうので、先に確かめる。
+    # 準備ができるのを --wait で待つのは、途中で1つ落ちたときに、待ち続けずに失敗させるため。
+    # そのあとに1つ落ちたときは、ほかのコンテナーも止める
+    command: |
+      check_port() {
+        [ -z "$(docker compose ps --quiet "$1")" ] || return 0
+        if (exec 3<>"/dev/tcp/127.0.0.1/$2") 2>/dev/null; then
+          echo "$2 番を、ほかのプログラムが使っています。止めてから、もう一度起動してください" >&2
+          exit 1
+        fi
+      }
+      check_port postgres 5432
+      check_port keycloak 8081
+      check_port mailpit 1025
+      check_port mailpit 8025
+      # --wait の途中で止めても、コンテナーが残らないようにする
+      trap "docker compose stop; exit 1" TERM
+      docker compose up --detach --wait || {
+        docker compose logs --tail 20
+        docker compose stop
+        exit 1
+      }
+      exec docker compose up --abort-on-container-failure
     readiness_probe:
       exec:
         # コンテナーが1つ以上あり、すべて healthy になるまで待つ。
