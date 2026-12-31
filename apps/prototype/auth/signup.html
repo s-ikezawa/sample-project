@@ -55,6 +55,8 @@
         <li>受け付ける形: 「taro@mail.example.co.jp」@ の後ろに . がいくつもある</li>
         <li>受け付ける形: 「taro@example」@ の後ろに . がない</li>
         <li>受け付ける形: 「  taro@example.com  」前後の空白は除く</li>
+        <li>受け付ける形: 「　taro@example.com　」前後の全角の空白も除く</li>
+        <li>受け付ける形: 「o'neil_x/y@example.com」@ の前に ' や / などの記号がある</li>
         <li>受け付けない形: 「   」空白だけ</li>
         <li>受け付けない形: 「taro」@ がない</li>
         <li>受け付けない形: 「taro@」@ の後ろがない</li>
@@ -71,8 +73,12 @@
         <li>受け付けない形: 「taro@example.com.」末尾が .</li>
         <li>受け付けない形: 「taro@例え.jp」日本語のドメイン</li>
         <li>受け付けない形: 「taro@xn--r8jz45g.jp」日本語のドメインを英数字に変えたもの</li>
+        <li>受け付けない形: 「taro@example-.com」@ の後ろの区切りが - で終わる</li>
+        <li>受け付けない形: 「taro@XN--r8jz45g.jp」日本語のドメインを英数字に変えたもの（大文字）</li>
+        <li>受け付けない形: 「taro@mail.xn--r8jz45g.jp」途中の区切りが xn-- で始まる</li>
         <li>受け付ける形: 254文字</li>
         <li>受け付けない形: 255文字</li>
+        <li>受け付けない形: @ の後ろの区切りが64文字</li>
       </ul>
       <h3>製品の画面で確かめること（合意）</h3>
       <ul>
@@ -81,7 +87,7 @@
         <li>送信の回数を制限されると、つながらないときと同じエラーが表示され、入力したメールアドレスは残る</li>
         <li>API が形の誤りで断ると、「メールアドレスを正しく入力してください」が表示され、先に進まない</li>
         <li>空と、受け付けない形のメールアドレスは、API に送らない</li>
-        <li>前後に空白があるメールアドレスは、空白を除いて API に送る</li>
+        <li>前後に空白（全角も）があるメールアドレスは、空白を除いて API に送る</li>
         <li>入力したメールアドレスは、大文字と小文字を変えずに API に送る</li>
         <li>続けて押しても、API に送るのは1回だけ</li>
         <li>ログイン中かどうかを確かめている間は、「読み込み中…」と表示され、新規登録の画面は表示されない</li>
@@ -98,7 +104,7 @@
         <li>メールアドレスを送っただけでは、アカウントは作られない</li>
         <li>空と、一覧の「受け付けない形」は断り、メールを送らない</li>
         <li>一覧の「受け付ける形」は、受け付ける</li>
-        <li>前後に空白があるメールアドレスは、空白を除いて受け付ける</li>
+        <li>前後に空白（全角も）があるメールアドレスは、空白を除いて受け付ける</li>
         <li>大文字と小文字だけが違うメールアドレスは、登録済みとして扱う</li>
         <li>メールは、登録時に入力された表記のアドレスに送る</li>
         <li>登録の途中で、大文字と小文字だけを変えて送り直すと、最後に入力された表記のアドレスに送る</li>
@@ -154,10 +160,10 @@
       </section>
       <section>
         <h4><span class="status">合意</span> メールアドレスの形</h4>
-        <p>前後の空白を除いてから、HTML の標準の判定式（input の type="email" と同じもの）で判定する。日本語のドメインは、xn-- で始まる表記も含めて断る。長さは254文字まで。画面と API で同じ判定にする。例は、上の「メールアドレスの形」の一覧。</p>
+        <p>前後の空白（全角も）を除いてから、HTML の標準の判定式（input の type="email" と同じもの）で判定する。日本語のドメインは、xn-- で始まる表記も含めて断る。長さは254文字まで。画面と API で同じ判定にする。例は、上の「メールアドレスの形」の一覧。</p>
         <details>
           <summary>理由と参考</summary>
-          <p>理由: 使えないメールアドレスには確認メールが届かないので、形を厳しく見なくても登録は進まないため。日本語のドメインは、Chrome では xn-- に変わり、Safari では断られ、Firefox ではそのまま受け付けられるので、断ってそろえる（2026-12-31 に確認）。判定も、ブラウザーに任せず自分で書く。</p>
+          <p>理由: 使えないメールアドレスには確認メールが届かないので、形を厳しく見なくても登録は進まないため。日本語入力のまま、全角の空白を打ってしまうことがあるので、半角と同じように除く。日本語のドメインは、Chrome では xn-- に変わり、Safari では断られ、Firefox ではそのまま受け付けられるので、断ってそろえる（2026-12-31 に確認）。判定も、ブラウザーに任せず自分で書く。</p>
           <p>参考: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html">OWASP Email Validation and Verification Cheat Sheet</a> は、幅広い形を受け付け、明らかに誤った形だけを断るよう勧めている（2026-12-31 確認）。</p>
           <p>参考と違う点: 同じ文書は、自作の正規表現ではなく実績のあるライブラリーを使うことと、日本語などのドメインは英数字の表記に変えて比べることも勧めている。私たちは、HTML の標準の判定式をそのまま使い、日本語のドメインは断る。</p>
         </details>
@@ -217,14 +223,15 @@
 
       document.getElementById("form").addEventListener("submit", (event) => {
         event.preventDefault();
-        const emailOk = isEmail(email.value);
+        // type="email" は、半角の空白しか除かない
+        const sent = email.value.trim();
+        const emailOk = isEmail(sent);
         document.getElementById("email-error").hidden = emailOk;
         document.getElementById("failed").hidden = true;
         if (!emailOk) {
           email.focus();
           return;
         }
-        const sent = email.value;
         setSending(true);
         setTimeout(() => {
           if (failNext) {

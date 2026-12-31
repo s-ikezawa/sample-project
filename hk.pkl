@@ -74,11 +74,11 @@ hooks {
         check = """
           set -eu
           tasks=$(./checks/changed-apps.sh origin/main)
-          # e2e のテストは時間がかかるので、CI では動かさず、apps/e2e を変えたときにここでだけ動かす
-          # 比べられないときは動かす
-          e2e=$(git diff --name-only origin/main...HEAD -- apps/e2e) || e2e=unknown
-          [ -z "$e2e" ] || tasks="$tasks ::: //apps/e2e:test"
           [ -z "$tasks" ] || mise run $tasks
+          # e2e のテストは時間がかかるので、CI では動かさず、apps/e2e を変えたときにここでだけ動かす。
+          # 比べられないときは動かす。ほかの検査と並べると、負荷で時間切れになることがあるので、最後に動かす
+          e2e=$(git diff --name-only origin/main...HEAD -- apps/e2e) || e2e=unknown
+          [ -z "$e2e" ] || mise run //apps/e2e:test
           """
       }
     }
