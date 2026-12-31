@@ -39,6 +39,17 @@ apps/api-server/ktlint-rules/src/test/kotlin/*.kt
 apps/api-server/mise.toml
 apps/api-server/settings.gradle.kts
 
+apps/e2e/.gitignore
+apps/e2e/.oxfmtrc.json
+apps/e2e/.oxlintrc.json
+apps/e2e/mise.toml
+apps/e2e/package.json
+apps/e2e/playwright.config.ts
+apps/e2e/pnpm-lock.yaml
+apps/e2e/pnpm-workspace.yaml
+apps/e2e/tests/**/*.ts
+apps/e2e/tsconfig.json
+
 # 検査のツールを動かさないので、種類を問わない。プロトタイプを作る人が、ファイルの種類で止まらないようにする
 apps/prototype/**
 

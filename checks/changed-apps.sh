@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 # 検査のタスクを出力する。検査のないアプリでは何も出力せず、知らない名前なら失敗する
 task() {
   case "$1" in
-    api-server | web) echo "//apps/$1:check" ;;
+    api-server | e2e | web) echo "//apps/$1:check" ;;
     prototype) ;;
     *) return 1 ;;
   esac
@@ -49,7 +49,7 @@ changed=$(git -c core.quotePath=false diff --name-only --no-renames "$1...HEAD" 
 [ -n "$changed" ] || all
 
 # アプリの外のファイルは、すべてのアプリに影響しうる。引用符などを含む名前は " で始まるので、ここに当たる
-if printf '%s\n' "$changed" | grep -qvE '^apps/(api-server|prototype|web)/'; then
+if printf '%s\n' "$changed" | grep -qvE '^apps/(api-server|e2e|prototype|web)/'; then
   all
 fi
 

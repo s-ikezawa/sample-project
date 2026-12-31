@@ -20,6 +20,7 @@ mise install --monorepo
 各アプリは、それぞれのフォルダの中だけで動きます。使い方は各アプリの README を見てください。
 
 - [`apps/api-server`](apps/api-server/README.md): API サーバー（Kotlin / Ktor）
+- [`apps/e2e`](apps/e2e/README.md): 受け入れ基準のテスト（Playwright）
 - [`apps/prototype`](apps/prototype/README.md): 画面と仕様を話し合うためのプロトタイプ（HTML / CSS / JavaScript）
 - [`apps/web`](apps/web/README.md): 画面（React / Vite）
 
