@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>確認メールの案内 | サンプル</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <div class="product">
+      <header><a href="top.html">サンプル</a></header>
+      <main>
+        <h1>メールを確認してください</h1>
+        <p><strong id="email">taro@example.com</strong> に確認メールを送りました。メールのリンクを開いて、パスワードを決めると、登録が完了します。</p>
+        <p class="hint">届かないときは、迷惑メールのフォルダも確認してください。</p>
+        <button id="submit" class="secondary" type="button">確認メールをもう一度送る</button>
+        <p id="resent" class="notice" role="status" hidden>確認メールをもう一度送りました</p>
+        <p><a href="signup.html">メールアドレスを入力し直す</a></p>
+      </main>
+    </div>
+    <aside class="memo">
+      <h2>メモ（製品には出ません）</h2>
+      <h3>試し方</h3>
+      <ul>
+        <li>メールは実際には送りません。</li>
+        <li><a id="open" href="set-password.html">メールのリンクを開いたことにする</a></li>
+        <li><a id="open-expired" href="link-expired.html">期限が切れたリンクを開いたことにする</a></li>
+      </ul>
+      <h3>仕様</h3>
+      <section>
+        <h4><span class="status">案</span> 確認のリンク</h4>
+        <p>一度だけ使え、期限が切れたら使えなくする。期限の長さと、送り直せる回数は未決。</p>
+        <details>
+          <summary>理由と参考</summary>
+          <p>理由: 古いメールのリンクを、あとから他人に使われないようにするため。</p>
+          <p>参考: <a href="https://cheatsheetseries.owasp.org/cheatsheets/Email_Validation_and_Verification_Cheat_Sheet.html">OWASP Email Validation and Verification Cheat Sheet</a> は、推測できない値にし、一度だけ使え、期限を付けるよう勧めている（2026-12-31 確認）。</p>
+          <p>参考にない点: 期限の長さと、送り直せる回数の目安は書かれていない。</p>
+        </details>
+      </section>
+    </aside>
+    <script>
+      const address = new URLSearchParams(location.search).get("email");
+      if (address) {
+        document.getElementById("email").textContent = address;
+        document.getElementById("open").search = "?email=" + encodeURIComponent(address);
+        document.getElementById("open-expired").search = "?email=" + encodeURIComponent(address);
+      }
+
+      // 二重送信を防ぐため、送信中はボタンを押せなくする
+      const submit = document.getElementById("submit");
+      const submitLabel = submit.textContent;
+      const setSending = (sending) => {
+        submit.disabled = sending;
+        submit.textContent = sending ? "送信中…" : submitLabel;
+      };
+      // 「戻る」で開き直したときに、押せないまま残らないようにする
+      window.addEventListener("pageshow", () => setSending(false));
+
+      submit.addEventListener("click", () => {
+        document.getElementById("resent").hidden = true;
+        setSending(true);
+        setTimeout(() => {
+          setSending(false);
+          document.getElementById("resent").hidden = false;
+        }, 800);
+      });
+    </script>
+  </body>
+</html>

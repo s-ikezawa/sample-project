@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ホーム | サンプル</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <div class="product">
+      <header>
+        <span>サンプル</span>
+        <a class="button secondary small" href="top.html">ログアウト</a>
+      </header>
+      <main>
+        <h1>ホーム</h1>
+        <p><span id="email">taro@example.com</span> でログインしています。</p>
+        <p class="notice">ここに、ログイン後に最初に見せる内容が入ります。</p>
+      </main>
+    </div>
+    <aside class="memo">
+      <h2>メモ（製品には出ません）</h2>
+      <h3>仕様</h3>
+      <section>
+        <h4><span class="status">未決</span> ログイン後に最初に見せる内容</h4>
+        <p>サービスの内容が決まってから考える。</p>
+      </section>
+    </aside>
+    <script>
+      const address = new URLSearchParams(location.search).get("email");
+      if (address) {
+        document.getElementById("email").textContent = address;
+      }
+    </script>
+  </body>
+</html>
