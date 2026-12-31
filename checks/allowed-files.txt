@@ -11,6 +11,7 @@
 .github/workflows/check.yml
 .gitignore
 checks/allowed-files.txt
+checks/changed-apps.sh
 checks/files.sh
 hk.pkl
 mise.toml
