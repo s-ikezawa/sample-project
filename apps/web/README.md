@@ -23,6 +23,7 @@ mise install
 | テスト（[Vitest](https://vitest.dev/)） | `mise run test` | `mise run //apps/web:test` |
 | ミューテーションテスト（[Stryker](https://stryker-mutator.io/)） | `mise run mutation` | `mise run //apps/web:mutation` |
 | すべての検査 | `mise run check` | `mise run //apps/web:check` |
+| API の仕様から、通信の関数と応答の型を作る（[Orval](https://orval.dev/)。ほかのタスクの前に自動で動く） | `mise run generate` | `mise run //apps/web:generate` |
 | lint（[Oxlint](https://oxc.rs/docs/guide/usage/linter)） | `mise run lint` | `mise run //apps/web:lint` |
 | 重複の検査だけ | `mise run duplicates` | `mise run //apps/web:duplicates` |
 | 整形（[Oxfmt](https://oxc.rs/docs/guide/usage/formatter)） | `mise run format` | `mise run //apps/web:format` |

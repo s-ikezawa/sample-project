@@ -5,7 +5,7 @@
   "maxSize": "100mb",
   "similarity": 0.8,
   "mode": "weak",
-  "ignore": ["**/*.test.ts", "**/*.test.tsx"],
+  "ignore": ["**/*.test.ts", "**/*.test.tsx", "src/shared/api/**"],
   "ignorePattern": ["import [^;]+;"],
   "reporters": ["console-full"],
   "exitCode": 1,

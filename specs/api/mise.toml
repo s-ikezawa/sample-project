@@ -2,10 +2,26 @@
 node = "26.15.1"
 pnpm = "12.31.0"
 
+# apps/api-server と apps/web が、コードを作る前に呼び出す
 [tasks.build]
-description = "OpenAPI の定義を dist/openapi.yaml に作る"
+description = "OpenAPI の定義を dist/openapi.yaml に作る（変更がなければ飛ばす）"
 depends = ["install"]
-run = "pnpm exec tsp compile ."
+# 検査に通るまで dist/openapi.yaml を置き換えない。先に置くと、次の実行が「変更なし」と判断して先へ進む
+run = """
+set -e
+mkdir -p dist
+# 同時に動くほかの実行と混ざらないように、毎回別の場所に作る
+out=$(mktemp -d "$PWD/dist/build.XXXXXX")
+trap 'rm -rf "$out"' EXIT
+touch "$out/start"
+pnpm exec tsp compile . --warn-as-error --option "@typespec/openapi3.emitter-output-dir=$out"
+node check-shapes.mjs "$out/openapi.json"
+# 作っている間に仕様が変わったら、次の実行で作り直すように、始めた時刻にそろえる
+touch -r "$out/start" "$out/openapi.yaml"
+mv "$out/openapi.yaml" dist/openapi.yaml
+"""
+sources = ["*.tsp", "check-shapes.mjs", "tspconfig.yaml", "pnpm-lock.yaml"]
+outputs = ["dist/openapi.yaml"]
 
 [tasks.format]
 description = "仕様を整形する"
@@ -19,7 +35,7 @@ run = "pnpm exec tsp format --check '**/*.tsp'"
 
 # コミット時、push の前、Claude Code が作業を終えるとき（ルートの hk.pkl）と、CI が呼び出す
 [tasks.check]
-description = "すべての検査を実行する（文法と参照、整形）"
+description = "すべての検査を実行する（文法と参照、対応していない形、整形）"
 depends = ["install"]
 # 1つ失敗しても、残りの検査の結果も出す
 run = """
@@ -28,8 +44,13 @@ status=0
 for file in *.tsp; do
   [ "$file" = main.tsp ] || grep -qxF "import \\"./$file\\";" main.tsp || { echo "$file を main.tsp から import する" >&2; status=1; }
 done
-# OpenAPI に書き出すまで見つからない間違いがあるので、dist にも書き出す
-pnpm exec tsp compile . --warn-as-error || status=1
+# OpenAPI に書き出すまで見つからない間違いがあるので、書き出しもする。場所は build と同じ理由で毎回変える
+mkdir -p dist
+out=$(mktemp -d "$PWD/dist/check.XXXXXX")
+trap 'rm -rf "$out"' EXIT
+pnpm exec tsp compile . --warn-as-error --option "@typespec/openapi3.emitter-output-dir=$out" &&
+  node check-shapes.mjs "$out/openapi.json" || status=1
+node --test --test-reporter=dot check-shapes.test.mjs || status=1
 pnpm exec tsp format --check '**/*.tsp' || status=1
 exit $status
 """

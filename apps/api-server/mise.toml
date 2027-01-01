@@ -5,6 +5,8 @@ ktlint = "2.0.0"
 
 [tasks.dev]
 description = "API サーバーを起動する（先に PostgreSQL の起動と //specs/database:migrate が要る）"
+# Gradle が、API の仕様から応答の型を作る（build.gradle.kts の generateApi）。Gradle を呼ぶほかのタスクも同じ
+depends = ["//specs/api:build"]
 # 手元の PostgreSQL（ルートの docker-compose.yaml）につなぐ。データの読み書きだけができる利用者を使う。
 # 手元ではパスワードを付けていないので、空にする
 env = { DATABASE_URL = "jdbc:postgresql://127.0.0.1:5432/app", DATABASE_USER = "api_server", DATABASE_PASSWORD = "" }
@@ -12,6 +14,7 @@ run = "./gradlew run"
 
 [tasks.build]
 description = "ビルド、テスト、ミューテーションテスト、lint を実行する"
+depends = ["//specs/api:build"]
 # 片方に問題があっても、もう片方の結果も出す。渡した引数は最後の行に付くので、関数で受け取る
 run = """
 build() {
@@ -26,15 +29,18 @@ build
 
 [tasks.test]
 description = "テストを実行する"
+depends = ["//specs/api:build"]
 run = "./gradlew test"
 
 # check にも含まれる。壊した箇所の一覧は build/reports/mutation/index.html に出る
 [tasks.mutation]
 description = "ミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる）"
+depends = ["//specs/api:build"]
 run = "./gradlew mutationTest"
 
 [tasks.lint]
 description = "コードの問題（detekt）と重複（jscpd）を検査する"
+depends = ["//specs/api:build"]
 run = """
 lint() {
   status=0
@@ -66,6 +72,7 @@ run = "find src ktlint-rules/src *.kts ktlint-rules/*.kts -name '*.kt' -print0 -
 # push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
 [tasks.check]
 description = "すべての検査を実行する（ビルド、テスト、ミューテーションテスト、lint、整形）"
+depends = ["//specs/api:build"]
 # 検査に要らない配布用のファイルを作らないように、build ではなく Gradle の check を使う。
 # 1つ失敗しても、残りの検査の結果も出す
 run = """
@@ -83,6 +90,7 @@ check
 # hk が Claude に返す文は長いと切れるので、案内を先に出し、続けて指摘の行だけを出す
 [tasks.check-for-agent]
 hide = true
+depends = ["//specs/api:build"]
 run = '''
 findings=$(
   inspect() {

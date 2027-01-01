@@ -1,0 +1,60 @@
+package {{apiPackage}}
+
+import {{modelPackage}}.*
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.response.header
+import io.ktor.server.response.respond
+import io.ktor.server.response.respondText
+import kotlinx.serialization.json.Json
+{{#operations}}
+{{#operation}}
+
+/** `{{httpMethod}} {{{path}}}` が返してよい応答のすべて。 */
+sealed interface {{operationIdCamelCase}}Response {
+{{#responses}}
+  /** {{{message}}} */
+  class Status{{code}}(
+{{#isModel}}
+    val body: {{modelPackage}}.{{{dataType}}},
+{{/isModel}}
+{{#headers}}
+    val {{{name}}}: {{{dataType}}}{{^required}}? = null{{/required}},
+{{/headers}}
+  ) : {{operationIdCamelCase}}Response {
+{{#headers}}
+{{#minimum}}
+    init {
+      require({{{name}}} >= {{minimum}}) { "{{baseName}} は {{minimum}} 以上にする" }
+    }
+{{/minimum}}
+{{/headers}}
+  }
+
+{{/responses}}
+}
+
+suspend fun ApplicationCall.respondWith(result: {{operationIdCamelCase}}Response): Unit = when (result) {
+{{#responses}}
+  is {{operationIdCamelCase}}Response.Status{{code}} -> {
+{{#headers}}
+    result.{{{name}}}{{^required}}?{{/required}}.let { response.header("{{baseName}}", "$it") }
+{{/headers}}
+{{#isModel}}
+{{#is2xx}}
+    respondText(Json.encodeToString(result.body), ContentType.Application.Json, HttpStatusCode.fromValue({{code}}))
+{{/is2xx}}
+{{^is2xx}}
+    respondWith(result.body)
+{{/is2xx}}
+{{/isModel}}
+{{^isModel}}
+    respond(HttpStatusCode.fromValue({{code}}))
+{{/isModel}}
+  }
+
+{{/responses}}
+}
+{{/operation}}
+{{/operations}}

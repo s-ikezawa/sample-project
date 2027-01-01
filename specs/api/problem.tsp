@@ -1,6 +1,8 @@
 import "@typespec/http";
+import "@typespec/openapi";
 
 using Http;
+using OpenAPI;
 
 namespace Api;
 
@@ -12,6 +14,7 @@ namespace Api;
  * `https://example.com` は、本番のドメインが決まるまでの仮の値で、公開の前に変える。
  */
 @error
+@extension("x-problem", true)
 model Problem<Status extends int32, Title extends string> {
   @statusCode statusCode: Status;
   @header contentType: "application/problem+json";
@@ -24,6 +27,18 @@ model Problem<Status extends int32, Title extends string> {
 
 /** 本文を JSON として読めない */
 model BadRequest is Problem<400, "Bad Request">;
+
+/** 仕様にないパス。どの API の応答にも並べない */
+model NotFound is Problem<404, "Not Found">;
+
+/** 仕様にあるパスの、仕様にないメソッド。どの API の応答にも並べない */
+model MethodNotAllowed is Problem<405, "Method Not Allowed"> {
+  /** 使えるメソッドを `, ` でつないだもの */
+  @header allow: string;
+}
+
+/** RFC 9110 と RFC 5789 にないメソッド。どの API の応答にも並べない */
+model NotImplemented is Problem<501, "Not Implemented">;
 
 /** 本文が大きすぎる */
 model ContentTooLarge is Problem<413, "Content Too Large">;
@@ -52,6 +67,7 @@ model ServiceUnavailable is Problem<503, "Service Unavailable">;
 
 /** JSON としては読めるが、値が正しくない。RFC 9457 の 3 の例と同じ形で、正しくない値を1つにつき1件ずつ並べる */
 @error
+@extension("x-problem", true)
 model ValidationError {
   @statusCode statusCode: 422;
   @header contentType: "application/problem+json";

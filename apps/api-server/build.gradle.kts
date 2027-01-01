@@ -4,6 +4,7 @@ import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
   kotlin("jvm") version "2.5.0"
+  kotlin("plugin.serialization") version "2.5.0"
   application
   id("dev.detekt") version "2.0.0-alpha.8"
 }
@@ -17,6 +18,7 @@ dependencies {
   implementation("com.zaxxer:HikariCP:7.1.0")
   implementation("io.ktor:ktor-server-cio")
   implementation("org.jdbi:jdbi3-core:3.56.0")
+  implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
   runtimeOnly("ch.qos.logback:logback-classic:1.6.10")
   runtimeOnly("org.postgresql:postgresql:42.7.15")
 
@@ -46,6 +48,48 @@ kotlin {
 
 application {
   mainClass = "MainKt"
+}
+
+val openapiGenerator = configurations.create("openapiGenerator")
+
+dependencies {
+  openapiGenerator("org.openapitools:openapi-generator-cli:7.29.0")
+}
+
+// API の仕様（specs/api）から、応答の型と、それを返す関数を作る。
+// openapi.yaml は、mise のタスクが先に //specs/api:build で作る
+val generateApi = tasks.register<JavaExec>("generateApi") {
+  val spec = layout.projectDirectory.file("../../specs/api/dist/openapi.yaml").asFile
+  val templates = layout.projectDirectory.dir("../../specs/api/templates/kotlin").asFile
+  val generated = layout.buildDirectory
+    .dir("generated/api")
+    .get()
+    .asFile
+  inputs.file(spec)
+  inputs.dir(templates)
+  outputs.dir(generated)
+
+  javaLauncher = javaToolchains.launcherFor(java.toolchain)
+  classpath = openapiGenerator
+  mainClass = "org.openapitools.codegen.OpenAPIGenerator"
+  // 進み具合の長い出力を消す
+  jvmArgs("-Dlog.level=error")
+  args(
+    "generate",
+    "--generator-name=kotlin-server",
+    "--library=ktor",
+    "--input-spec=$spec",
+    "--template-dir=$templates",
+    "--output=$generated",
+    "--global-property=apis,models,apiDocs=false,modelDocs=false",
+    "--additional-properties=apiPackage=adapter.http.api,modelPackage=adapter.http.api.models",
+  )
+  // 仕様から消えた型を残さない
+  doFirst { generated.deleteRecursively() }
+}
+
+kotlin.sourceSets.main {
+  kotlin.srcDir(generateApi.map { layout.buildDirectory.dir("generated/api/src/main/kotlin") })
 }
 
 tasks.test {
@@ -97,6 +141,12 @@ tasks.withType<Test>().configureEach {
   }
 }
 tasks.withType<Detekt>().configureEach {
+  // 仕様から作ったコードは検査しない
+  val generated = layout.buildDirectory
+    .dir("generated")
+    .get()
+    .asFile
+  exclude { it.file.startsWith(generated) }
   outputs.cacheIf { false }
 }
 
@@ -143,6 +193,8 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
     "--sourceDirs=$sources",
     "--mutableCodePaths=${layout.buildDirectory.dir("classes/kotlin/main").get().asFile}",
     "--targetClasses=domain.*,usecase.*,adapter.*",
+    // 仕様から作ったコード。応答は ApiResponseTest で確かめる
+    "--excludedClasses=adapter.http.api.*",
     // suspend のラムダは、コンパイラーが作る処理まで壊されて、テストでは気づけない。
     // このため、ラムダの中に直接書いた処理は検査されない（CLAUDE.md の書き方で防ぐ）
     "--excludedMethods=invokeSuspend",

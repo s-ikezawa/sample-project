@@ -5,29 +5,29 @@ pnpm = "12.31.0"
 
 [tasks.dev]
 description = "開発サーバーを起動する"
-depends = ["install"]
+depends = ["generate"]
 run = "pnpm exec vite"
 
 [tasks.build]
 description = "配布用のファイルを dist に作る"
-depends = ["install"]
+depends = ["generate"]
 run = "pnpm exec vite build"
 
 [tasks.typecheck]
 description = "型を検査する"
-depends = ["install"]
+depends = ["generate"]
 run = ["pnpm exec tsrs", "pnpm exec tsrs -p tsconfig.app.json"]
 
 [tasks.test]
 description = "テストを実行する（*.test.ts は Node.js、*.test.tsx はブラウザー）"
-depends = ["install", "install-browser"]
+depends = ["generate", "install-browser"]
 # 渡した引数（ファイルの名前など）で、動かすテストを絞れる
 run = "pnpm exec vitest run"
 
 # check にも含まれる。部品（*.tsx）は、ブラウザーで動かすと時間がかかるので対象にしない。設定は stryker.config.json
 [tasks.mutation]
 description = "ミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる）"
-depends = ["install"]
+depends = ["generate"]
 run = """
 pnpm exec stryker run && exit
 echo '[Survived] か [NoCoverage] と出た箇所は、+ の行のように壊しても、テストが気づきません。
@@ -43,7 +43,7 @@ exit 1
 
 [tasks.lint]
 description = "コードの問題（Oxlint）と重複（jscpd）を検査する"
-depends = ["install"]
+depends = ["generate"]
 # 片方に問題があっても、もう片方の結果も出す。渡した引数は最後の行に付くので、関数で受け取る
 run = """
 lint() {
@@ -74,7 +74,7 @@ run = "pnpm exec oxfmt --check ."
 # push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
 [tasks.check]
 description = "すべての検査を実行する（型、lint、整形、テスト、ミューテーションテスト、ビルド）"
-depends = ["install", "install-browser"]
+depends = ["generate", "install-browser"]
 # 1つ失敗しても、残りの検査の結果も出す
 run = """
 check() {
@@ -96,7 +96,7 @@ check
 # hk が Claude に返す文は長いと切れるので、案内を先に出し、続けて指摘だけを出す
 [tasks.check-for-agent]
 hide = true
-depends = ["install"]
+depends = ["generate"]
 run = '''
 findings=$(
   inspect() {
@@ -119,13 +119,21 @@ exit 1
 # 書いている途中では、まだ使っていない変数や import があるので、その指摘だけは出さない
 [tasks.format-files]
 hide = true
-depends = ["install"]
+depends = ["generate"]
 run = """
 format() {
   pnpm exec oxfmt "$@" && pnpm exec oxlint --format=agent --allow=no-unused-vars "$@"
 }
 format
 """
+
+# ほかのタスクの前に動く。設定は orval.config.ts
+[tasks.generate]
+description = "API の仕様（specs/api）から、通信の関数と応答の型を src/shared/api に作る（変更がなければ飛ばす）"
+depends = ["install", "//specs/api:build"]
+run = "pnpm exec orval"
+sources = ["../../specs/api/dist/openapi.yaml", "orval.config.ts", "pnpm-lock.yaml"]
+outputs = ["src/shared/api/api.ts"]
 
 # ほかのタスクの前に動く。package.json と pnpm-lock.yaml が食い違うときは、書き換えずに失敗する
 [tasks.install]
