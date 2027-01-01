@@ -85,7 +85,7 @@ found=$(git -c core.quotePath=false grep --untracked -n -iE 'squawk-ignore' -- '
 report 'マイグレーションの検査を黙らせる書き方は使えません。書き方を直し、どうしても必要なら、.squawk.toml の excluded_paths に足してよいかを人に確認してください' "$found"
 
 code=0
-found=$(git -c core.quotePath=false grep --untracked -n -E '#[[:space:]]*(/\*.*\*/[[:space:]]*)*suppress|(prettier|format)-ignore' -- 'specs/*.tsp') || code=$?
+found=$(git -c core.quotePath=false grep --untracked -n -E '#[[:space:]]*(suppress|//|/\*)|(prettier|format)-ignore' -- 'specs/*.tsp') || code=$?
 [ "$code" -le 1 ] || exit "$code"
 report 'API の仕様の検査を黙らせる書き方は使えません。抑制せずに仕様を直してください' "$found"
 

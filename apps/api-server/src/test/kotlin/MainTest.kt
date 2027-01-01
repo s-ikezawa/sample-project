@@ -50,6 +50,7 @@ class MainTest :
         whileRunning(environment = database.environment()) { url ->
           HttpClient.newHttpClient().use { client ->
             val waiting = database.jdbi().inTransaction<List<CompletableFuture<HttpResponse<String>>>, Exception> {
+              val _ = it.execute("set local idle_in_transaction_session_timeout = '20s'")
               val _ = it.execute("lock table orders")
               val requests = List(size = WAITING_REQUESTS) { index ->
                 val order = "A-" + "$index".padStart(length = 4, padChar = '0')
@@ -60,7 +61,7 @@ class MainTest :
               }
               runBlocking {
                 eventually(duration = 10.seconds) {
-                  database.numbers(sql = LOCK_WAITERS).single() shouldBeGreaterThan 0
+                  database.numbers(sql = LOCK_WAITERS) shouldBe listOf(element = CONNECTIONS)
                 }
               }
 
@@ -124,6 +125,9 @@ private fun whileRunning(
 
 /** CPU の数より多く、待つリクエストだけでサーバーのスレッドがふさがる数。 */
 private const val WAITING_REQUESTS = 100
+
+/** サーバーが PostgreSQL につなぐ接続の数。 */
+private const val CONNECTIONS = 10
 
 /** 同じ DB で、ロックを待っている接続の数。 */
 private const val LOCK_WAITERS =
