@@ -54,6 +54,9 @@ report 'Kotlin のフォルダ名は英小文字と数字、ファイル名は�
 found=$(printf '%s\n' "$kotlin" | grep -E '/src/main/kotlin/(.*/)?((test|spec)s?/|[^/]*Tests?\.kt$)' || true)
 report 'src/main では、test・tests・spec・specs というフォルダ名と、Test・Tests で終わるファイル名は使えません。検査が一部外れます' "$found"
 
+found=$(printf '%s\n' "$kotlin" | grep -iE '/src/main/kotlin/adapter/http/api/' || true)
+report 'adapter/http/api は、API の仕様から自動で作るコードの場所です。ミューテーションテストの対象にならないので、手で書くコードは adapter/http など、ほかの場所に置いてください' "$found"
+
 typescript=$(files --cached --others --exclude-standard -- 'apps/*/src/*.ts' 'apps/*/src/*.tsx')
 found=$(printf '%s\n' "$typescript" |
   grep -vE '^(apps/[^/]+/src/([a-z][a-z0-9-]*/)*[A-Za-z][A-Za-z0-9-]*(\.test|\.d)?\.tsx?)?$' || true)

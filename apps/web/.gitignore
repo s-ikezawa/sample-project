@@ -4,3 +4,6 @@ dist/
 
 # Stryker
 .stryker-tmp/
+
+# API の仕様（specs/api）から作るコード
+src/shared/api/

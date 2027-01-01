@@ -52,6 +52,7 @@
 | 一部のテストだけ（ファイルの名前の一部で指定する） | `mise run //apps/web:test OrderForm` |
 | ミューテーションテスト（部品のほかの製品コードをわざと壊し、テストが気づくかを確かめる） | `mise run //apps/web:mutation` |
 | すべての検査（型、lint、整形、テスト、ミューテーションテスト、ビルド） | `mise run //apps/web:check` |
+| API の仕様から、通信の関数と応答の型を作る（ほかのタスクの前に自動で動く） | `mise run //apps/web:generate` |
 | lint（問題と複雑度は Oxlint、重複は jscpd。コミット時にも動く） | `mise run //apps/web:lint` |
 | 重複の検査だけ | `mise run //apps/web:duplicates` |
 | 整形 | `mise run //apps/web:format` |
@@ -61,7 +62,7 @@
 
 | 操作 | コマンド |
 |---|---|
-| 検査（文法と参照、整形。コミット時にも動く） | `mise run //specs/api:check` |
+| 検査（文法と参照、対応していない形、整形。コミット時にも動く） | `mise run //specs/api:check` |
 | OpenAPI を `specs/api/dist/openapi.yaml` に作る | `mise run //specs/api:build` |
 | 整形 | `mise run //specs/api:format` |
 | 整形の検査（書き換えない） | `mise run //specs/api:format-check` |

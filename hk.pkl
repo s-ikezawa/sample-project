@@ -27,7 +27,7 @@ hooks {
 
       ["api-spec-check"] {
         dir = "specs/api"
-        glob = List("*.tsp", "*.yaml", "package.json")
+        glob = List("*.tsp", "*.mjs", "*.yaml", "package.json")
         check = "mise run check"
       }
 
@@ -118,7 +118,9 @@ hooks {
           "apps/api-server/**/.editorconfig",
           "apps/api-server/.jscpd.json",
           "apps/api-server/config/**",
-          "apps/api-server/mise.toml"
+          "apps/api-server/mise.toml",
+          "specs/api/*.tsp",
+          "specs/api/templates/**"
         )
         // hk agent stop-hook は、影響を宣言したコマンドだけを動かす。書き込む先は Git の管理外の build などだけ
         check = new CommandSpec {
@@ -128,7 +130,7 @@ hooks {
       }
 
       ["api-spec-check"] {
-        glob = List("specs/api/*.tsp", "specs/api/*.yaml", "specs/api/package.json", "specs/api/mise.toml")
+        glob = List("specs/api/*.tsp", "specs/api/*.mjs", "specs/api/*.yaml", "specs/api/package.json", "specs/api/mise.toml")
         // 書き込む先は Git の管理外の node_modules と dist だけ
         check = new CommandSpec {
           command = "mise run --quiet //specs/api:check"

@@ -4,3 +4,6 @@ minimumReleaseAge: 1440
 trustPolicy: no-downgrade
 # package.json に ^ を付けず、版を1つに決める
 saveExact: true
+# インストール時に動くスクリプト。動かさなくても使えるので、止める
+allowBuilds:
+  esbuild: false

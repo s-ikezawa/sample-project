@@ -1,0 +1,51 @@
+package {{modelPackage}}
+
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.application.ApplicationCall
+import io.ktor.server.response.respondText
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+{{#models}}
+{{#model}}
+
+/** {{{description}}} */
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+class {{classname}}(
+{{#vars}}
+{{^isEnum}}
+  @SerialName("{{baseName}}")
+  val {{{name}}}: {{{dataType}}}{{^required}}? = null{{/required}},
+{{/isEnum}}
+{{/vars}}
+) {
+{{#vars}}
+{{#isEnum}}
+  @EncodeDefault
+  @SerialName("{{baseName}}")
+  val {{{name}}}: {{#isNumeric}}Int{{/isNumeric}}{{^isNumeric}}String{{/isNumeric}} = {{#allowableValues}}{{#enumVars}}{{{value}}}{{#isNumeric}}.toInt(){{/isNumeric}}{{/enumVars}}{{/allowableValues}}
+{{/isEnum}}
+{{#minItems}}
+
+  init {
+    require({{{name}}}.size >= {{minItems}}) { "{{baseName}} は {{minItems}} 件以上にする" }
+  }
+{{/minItems}}
+{{/vars}}
+}
+{{#vendorExtensions.x-problem}}
+
+/** RFC 9457 の応答を返す。 */
+suspend fun ApplicationCall.respondWith(problem: {{classname}}): Unit =
+  respondText(
+    text = Json.encodeToString(problem),
+    contentType = ContentType.Application.ProblemJson,
+    status = HttpStatusCode.fromValue(problem.status),
+  )
+{{/vendorExtensions.x-problem}}
+{{/model}}
+{{/models}}

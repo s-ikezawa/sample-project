@@ -132,8 +132,9 @@
   },
   "overrides": [
     {
-      // 設定なので、理由をコメントに書く。Vite と Vitest と Oxlint は default export を読む
+      // 設定なので、理由をコメントに書く。Orval と Vite と Vitest と Oxlint は default export を読む
       "files": [
+        "orval.config.ts",
         "vite.config.ts",
         "vitest.unit.config.ts",
         "lint-rules.ts",

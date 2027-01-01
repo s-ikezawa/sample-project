@@ -54,6 +54,7 @@ apps/web/lint-rules-structure.ts
 apps/web/lint-rules.test.ts
 apps/web/lint-rules.ts
 apps/web/mise.toml
+apps/web/orval.config.ts
 apps/web/package.json
 apps/web/pnpm-lock.yaml
 apps/web/pnpm-workspace.yaml
@@ -71,10 +72,14 @@ specs/*/*.md
 
 specs/api/*.tsp
 specs/api/.gitignore
+specs/api/check-shapes.mjs
+specs/api/check-shapes.test.mjs
 specs/api/mise.toml
 specs/api/package.json
 specs/api/pnpm-lock.yaml
 specs/api/pnpm-workspace.yaml
+specs/api/templates/kotlin/libraries/ktor/api.mustache
+specs/api/templates/kotlin/model.mustache
 specs/api/tspconfig.yaml
 
 specs/database/.squawk.toml
