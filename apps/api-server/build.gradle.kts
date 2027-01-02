@@ -239,6 +239,7 @@ fun registerMutationTest(
             .replace("/", ".")
         }.filterKeys { !it.startsWith("adapter.http.api.") }
         .mapValues { (_, files) -> files.sumOf { it.length() } }
+      check(sizes.isNotEmpty()) { "壊すクラスが1つも見つかりません。layers の指定を確かめてください" }
       val parts = List(count) { mutableListOf<String>() }
       sizes.entries.sortedWith(compareBy({ -it.value }, { it.key })).forEach { (name, _) ->
         parts.minBy { names -> names.sumOf { sizes.getValue(it) } }.add(name)
