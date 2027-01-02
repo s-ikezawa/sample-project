@@ -176,10 +176,21 @@ dependencies {
   pitest("io.kotest:kotest-extensions-pitest:6.3.0")
 }
 
-// ミューテーションテスト。製品コードをわざと壊し、テストが気づかなければ失敗にする
-val mutationTest = tasks.register<JavaExec>("mutationTest") {
+// ミューテーションテスト。製品コードをわざと壊し、tests のテストが気づかなければ失敗にする
+fun registerMutationTest(
+  name: String,
+  layers: List<String>,
+  tests: String,
+) = tasks.register<JavaExec>(name) {
   val sources = layout.projectDirectory.dir("src/main/kotlin").asFile
-  val report = layout.buildDirectory.dir("reports/mutation")
+  val compiled = layout.buildDirectory
+    .dir("classes/kotlin/main")
+    .get()
+    .asFile
+  val report = layout.buildDirectory.dir("reports/$name")
+  // 「3/10」なら、10個に分けた3つ目だけを壊す。CI が分けて同時に動かすときに渡す
+  val part = providers.gradleProperty("mutationPart").orNull
+  inputs.property("part", part).optional(true)
   inputs.dir(sources)
   inputs.dir("../../specs/database/migrations")
   inputs.file("../../specs/database/mise.toml")
@@ -191,8 +202,7 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
   args(
     "--reportDir=${report.get().asFile}",
     "--sourceDirs=$sources",
-    "--mutableCodePaths=${layout.buildDirectory.dir("classes/kotlin/main").get().asFile}",
-    "--targetClasses=domain.*,usecase.*,adapter.*",
+    "--mutableCodePaths=$compiled",
     // 仕様から作ったコード。応答は ApiResponseTest で確かめる
     "--excludedClasses=adapter.http.api.*",
     // suspend のラムダは、コンパイラーが作る処理まで壊されて、テストでは気づけない。
@@ -200,7 +210,7 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
     "--excludedMethods=invokeSuspend",
     // 呼び出しを消す対象から外すもの。suspend 関数に埋め込まれる処理と、PIT が既定で外すログ
     "--avoidCallsTo=kotlin.ResultKt,java.util.logging,org.apache.log4j,org.slf4j,org.apache.commons.logging",
-    "--targetTests=*Test",
+    "--targetTests=$tests",
     "--excludedTestClasses=architecture.*,io.kotest.*",
     "--threads=4",
     // 時間切れは「テストが気づいた」と数える。壊すたびに PostgreSQL の起動から
@@ -209,9 +219,52 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
     "--outputFormats=XML,HTML",
     "--timestampedReports=false",
   )
+  val targets = {
+    if (part == null) {
+      layers.map { "$it.*" }
+    } else {
+      val (number, count) = part.split("/").map { it.toInt() }
+      require(number in 1..count) { "mutationPart は「1/10」から「10/10」のように指定してください: $part" }
+      // 分け方の一覧を人が持つと、足したクラスを入れ忘れる。コンパイルの結果から毎回分ける。
+      // かかる時間がそろうように、大きいものから順に、いちばん小さい組へ入れる
+      val sizes = compiled
+        .walk()
+        .filter { it.extension == "class" && it.relativeTo(compiled).path.substringBefore("/") in layers }
+        .groupBy {
+          it
+            .relativeTo(compiled)
+            .path
+            .removeSuffix(".class")
+            .substringBefore("$")
+            .replace("/", ".")
+        }.filterKeys { !it.startsWith("adapter.http.api.") }
+        .mapValues { (_, files) -> files.sumOf { it.length() } }
+      val parts = List(count) { mutableListOf<String>() }
+      sizes.entries.sortedWith(compareBy({ -it.value }, { it.key })).forEach { (name, _) ->
+        parts.minBy { names -> names.sumOf { sizes.getValue(it) } }.add(name)
+      }
+      parts[number - 1].flatMap { listOf(it, "$it$*") }
+    }
+  }
+  // 分けた組には、壊す所が1つもないことがある。分けないときは、対象の指定の間違いなので失敗にする
+  argumentProviders.add {
+    listOf("--targetClasses=${targets().joinToString(",")}", "--failWhenNoMutations=${part == null}")
+  }
 
-  // 長い統計は画面に出さない。失敗の理由は標準エラーに出る
   doFirst {
+    // 前に動かしたときの結果を、今回の結果と間違えないようにする
+    report
+      .get()
+      .asFile
+      .listFiles()
+      .orEmpty()
+      .forEach { it.deleteRecursively() }
+    // 組の数よりクラスが少ないと、空の組ができる
+    if (targets().isEmpty()) {
+      logger.lifecycle("この組には、壊すクラスがありません")
+      throw StopExecutionException()
+    }
+    // 長い統計は画面に出さない。失敗の理由は標準エラーに出る
     (this as JavaExec).standardOutput = report
       .get()
       .file("pit.log")
@@ -220,6 +273,12 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
   }
 
   doLast {
+    val result = report.get().file("mutations.xml").asFile
+    // 失敗したときは、ここまで来ない。インターフェースだけの組などでは、結果のファイルが作られない
+    if (part != null && !result.exists()) {
+      logger.lifecycle("この組には、壊す所がありません")
+      return@doLast
+    }
     // コンパイラーが作る読み出し口。value class の value などは、使っても呼ばれない
     val getter = Regex("(get|is)[A-Z].*")
     val plainProperty = Regex("""\bval \w+: [^=]*$""")
@@ -228,7 +287,7 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
     val mutations = javax.xml.parsers.DocumentBuilderFactory
       .newInstance()
       .newDocumentBuilder()
-      .parse(report.get().file("mutations.xml").asFile)
+      .parse(result)
       .getElementsByTagName("mutation")
     val missed = (0 until mutations.length)
       .map { mutations.item(it) as org.w3c.dom.Element }
@@ -259,8 +318,21 @@ val mutationTest = tasks.register<JavaExec>("mutationTest") {
   }
 }
 
+// 全部を壊すと、push の前に待てないほど長くかかる。push の前は domain だけを、速い専用のテストで確かめ、
+// 全部は、マージの前に CI（.github/workflows/check.yml）が分けて動かす
+val domainMutationTest = registerMutationTest(
+  name = "domainMutationTest",
+  layers = listOf("domain"),
+  tests = "domain.*Test",
+)
+registerMutationTest(
+  name = "mutationTest",
+  layers = listOf("domain", "usecase", "adapter"),
+  tests = "*Test",
+)
+
 tasks.check {
-  dependsOn(mutationTest)
+  dependsOn(domainMutationTest)
   dependsOn(tasks.detektMain, tasks.detektTest)
   dependsOn(gradle.includedBuild("ktlint-rules").task(":check"))
 }

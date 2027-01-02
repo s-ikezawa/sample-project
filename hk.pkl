@@ -52,7 +52,8 @@ hooks {
     }
   }
 
-  // 変更したフォルダと、それを使うフォルダの検査に通ったものだけを push する。PR の CI（.github/workflows/check.yml）でも同じ検査をする
+  // 変更したフォルダと、それを使うフォルダの検査に通ったものだけを push する。PR の CI（.github/workflows/check.yml）では、
+  // 同じ検査に加えて、API サーバーのすべての層のミューテーションテストをする（ここでは domain だけ。全部は時間がかかりすぎる）
   ["pre-push"] {
     stash = "git"
     steps {
