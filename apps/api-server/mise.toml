@@ -13,7 +13,7 @@ env = { DATABASE_URL = "jdbc:postgresql://127.0.0.1:5432/app", DATABASE_USER = "
 run = "./gradlew run"
 
 [tasks.build]
-description = "ビルド、テスト、ミューテーションテスト、lint を実行する"
+description = "ビルド、テスト、domain のミューテーションテスト、lint を実行する"
 depends = ["//specs/api:build"]
 # 片方に問題があっても、もう片方の結果も出す。渡した引数は最後の行に付くので、関数で受け取る
 run = """
@@ -32,9 +32,10 @@ description = "テストを実行する"
 depends = ["//specs/api:build"]
 run = "./gradlew test"
 
-# check にも含まれる。壊した箇所の一覧は build/reports/mutation/index.html に出る
+# check に含まれるのは domain だけ。全部は PR の CI が、-PmutationPart=1/10 のように分けて動かす。
+# 壊した箇所の一覧は build/reports/mutationTest/index.html に出る
 [tasks.mutation]
-description = "ミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる）"
+description = "すべての層のミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる。時間がかかる）"
 depends = ["//specs/api:build"]
 run = "./gradlew mutationTest"
 
@@ -71,7 +72,7 @@ run = "find src ktlint-rules/src *.kts ktlint-rules/*.kts -name '*.kt' -print0 -
 
 # push の前（ルートの hk.pkl）と CI が、同じ検査をするために呼び出す
 [tasks.check]
-description = "すべての検査を実行する（ビルド、テスト、ミューテーションテスト、lint、整形）"
+description = "push の前の検査を実行する（ビルド、テスト、domain のミューテーションテスト、lint、整形）"
 depends = ["//specs/api:build"]
 # 検査に要らない配布用のファイルを作らないように、build ではなく Gradle の check を使う。
 # 1つ失敗しても、残りの検査の結果も出す

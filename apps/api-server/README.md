@@ -25,10 +25,10 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 | 操作 | このフォルダから | リポジトリのルートから |
 |---|---|---|
 | 起動 | `mise run dev` | `mise run //apps/api-server:dev` |
-| ビルド、テスト、ミューテーションテスト、lint | `mise run build` | `mise run //apps/api-server:build` |
-| すべての検査（整形も含む） | `mise run check` | `mise run //apps/api-server:check` |
+| ビルド、テスト、`domain` のミューテーションテスト、lint | `mise run build` | `mise run //apps/api-server:build` |
+| push の前の検査（整形も含む） | `mise run check` | `mise run //apps/api-server:check` |
 | テストだけ | `mise run test` | `mise run //apps/api-server:test` |
-| ミューテーションテスト | `mise run mutation` | `mise run //apps/api-server:mutation` |
+| すべての層のミューテーションテスト | `mise run mutation` | `mise run //apps/api-server:mutation` |
 | lint | `mise run lint` | `mise run //apps/api-server:lint` |
 | 重複の検査だけ | `mise run duplicates` | `mise run //apps/api-server:duplicates` |
 | 整形 | `mise run format` | `mise run //apps/api-server:format` |
@@ -38,7 +38,7 @@ export TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock
 
 コミットのときに、変更した Kotlin のファイルが整形されているかを [ktlint](https://github.com/ktlint/ktlint) が検査します。止まったら「整形」を実行してください。コメントや KDoc の指摘は自動では直らないので、手で直します。
 
-push の前には、すべての検査が動きます。1つでも失敗すると push が止まります。CI でも同じ検査をします。
+push の前には、上の「push の前の検査」が動きます。1つでも失敗すると push が止まります。PR の CI では、同じ検査に加えて、すべての層のミューテーションテストを10個に分けて動かします。
 
 ## コードの書き方
 

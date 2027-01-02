@@ -21,7 +21,7 @@
 | タスクの一覧 | `mise tasks --all` |
 | すべて起動（`web`、API サーバー、PostgreSQL、Keycloak、Mailpit。Docker が要る。止めるまで終了しない。接続先は `README.md`） | `mise exec -- process-compose up -t=false` |
 | すべてのテスト | `mise run '//...:test'` |
-| すべての検査（push の前と main 向けの PR の CI では、変更したフォルダと、それを使うフォルダだけが動く。`apps` と `specs` の外を変えたら全部） | `mise run '//...:check'` |
+| push の前の検査（push の前と main 向けの PR の CI では、変更したフォルダと、それを使うフォルダだけが動く。`apps` と `specs` の外を変えたら全部。CI では、`//apps/api-server:mutation` も分けて動く） | `mise run '//...:check'` |
 | 置いてよいファイルと、検査を外す書き方の検査（push の前にも動く。CI と同じ） | `./checks/files.sh` |
 | `main` にあるマイグレーションを変えていないかの検査（コミットしたものだけが対象。push の前にも動く） | `./checks/migrations.sh origin/main` |
 | 機密情報の検査（履歴全体。CI と同じ） | `mise exec -- betterleaks git . --include=merges --redact --no-banner` |
@@ -31,11 +31,12 @@
 | 操作 | コマンド |
 |---|---|
 | 起動（`http://127.0.0.1:8080`。止めるまで終了しない。先に PostgreSQL の起動と、`//specs/database:migrate` が要る） | `mise run //apps/api-server:dev` |
-| ビルド、テスト、ミューテーションテスト、lint | `mise run //apps/api-server:build` |
-| すべての検査（ビルド、テスト、ミューテーションテスト、lint、整形） | `mise run //apps/api-server:check` |
+| ビルド、テスト、`domain` のミューテーションテスト、lint | `mise run //apps/api-server:build` |
+| push の前の検査（ビルド、テスト、`domain` のミューテーションテスト、lint、整形） | `mise run //apps/api-server:check` |
 | テスト（Docker が要る） | `mise run //apps/api-server:test` |
 | 一部のテストだけ（クラスの単位で指定する。`context` や `test` まで絞ると失敗する） | `mise run //apps/api-server:test --tests MainTest` |
-| ミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる） | `mise run //apps/api-server:mutation` |
+| すべての層のミューテーションテスト（製品コードをわざと壊し、テストが気づくかを確かめる。`domain` のほかは push の前に動かず、PR の CI で初めて動く） | `mise run //apps/api-server:mutation` |
+| ミューテーションテストの一部だけ（10個に分けた3つ目。CI で落ちた組を手元で確かめるときに使う） | `mise run //apps/api-server:mutation -PmutationPart=3/10` |
 | lint（問題と複雑度は detekt、重複は jscpd） | `mise run //apps/api-server:lint` |
 | 重複の検査だけ（コミット時にも動く） | `mise run //apps/api-server:duplicates` |
 | 整形 | `mise run //apps/api-server:format` |

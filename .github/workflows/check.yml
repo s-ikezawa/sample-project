@@ -14,10 +14,61 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # main 向けの PR では push の前（hk.pkl の pre-push）と同じ検査、ほかではすべての検査。e2e のテストは動かさない
+  # マージに必須なのは、この名前のジョブだけ。ほかのジョブの結果をまとめる。
+  # 前のジョブが失敗したときに飛ばされると、必須の検査が通ったことになるので、必ず動かす
   check:
+    if: always()
+    needs: [inspect, mutation]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          INSPECT: ${{ needs.inspect.result }}
+          MUTATION: ${{ needs.mutation.result }}
+          # API サーバーの検査が要らない PR でだけ、飛ばしてよい
+          EXPECTED: ${{ contains(needs.inspect.outputs.tasks, '//apps/api-server:check') && 'success' || 'skipped' }}
+        run: |
+          echo "検査: $INSPECT、ミューテーションテスト: $MUTATION（期待: $EXPECTED）"
+          [ "$INSPECT" = success ] && [ "$MUTATION" = "$EXPECTED" ]
+
+  # API サーバーのすべての層のミューテーションテスト。1台では時間がかかりすぎるので、分けて同時に動かす。
+  # push の前に動くのは domain だけなので、ほかの層の見逃しは、ここで初めて見つかる
+  mutation:
+    needs: inspect
+    if: contains(needs.inspect.outputs.tasks, '//apps/api-server:check')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false # 1つ失敗しても、残りの見逃しも一度に分かるように
+      matrix:
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          install_args: --monorepo
+      # 保存は inspect だけが行う
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/wrapper
+            ~/.gradle/caches/*
+            !~/.gradle/caches/build-cache-1
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/**/gradle-wrapper.properties', 'apps/**/*.gradle.kts') }}
+          restore-keys: gradle-${{ runner.os }}-
+      # strategy.job-total は、上の matrix の数。数を変えても、分け方がずれない
+      - env:
+          PART: ${{ matrix.part }}/${{ strategy.job-total }}
+        run: mise run //apps/api-server:mutation "-PmutationPart=$PART"
+
+  # main 向けの PR では push の前（hk.pkl の pre-push）と同じ検査、ほかではすべてのフォルダの検査。e2e のテストは動かさない
+  inspect:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      tasks: ${{ steps.apps.outputs.tasks }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,7 +79,7 @@ jobs:
       # PR ではマージ先、main では1つ前のコミットと比べる
       - run: ./checks/migrations.sh HEAD^1
       # main 向けの PR では変更したフォルダと、それを使うフォルダだけ、ほかではすべてを検査する。
-      # check はマージに必須なので、ジョブやワークフローごとは省かず、下のステップだけを省く
+      # このジョブが成功しないと、必須の check が失敗するので、ジョブごとは省かず、下のステップだけを省く
       - id: apps
         env:
           # PR では、マージ先に PR を取り込んだコミットが取り出される。1つ目の親がマージ先。
